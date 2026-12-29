@@ -1,6 +1,6 @@
 // A film that moves with your scroll: numbered pictures on one canvas. All pictures are fetched small and compressed, coarse ones first,
 // and only the few around the moment you are looking at are held unpacked, so a phone never carries the whole film in memory.
-import { ROOT, FX, PHONE, $, clamp, near, once, pinned } from './site.js?v=f568fe79';
+import { ROOT, FX, PHONE, $, clamp, near, once, pinned } from './site.js?v=7040fa34';
 const pad = (n) => String(n).padStart(4, '0');
 /**
  * film(section, {name:'places', l:64, p:52, map:(x)=>frame 0..1, on:(x, frame)=>{}})

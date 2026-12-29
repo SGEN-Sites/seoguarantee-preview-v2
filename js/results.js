@@ -1,58 +1,111 @@
-// /results: the walk past six websites, the index with the website beside the line you are on, the light that spreads to three and six miles.
-import { FX, PHONE, $, $$, clamp, near, once, loop, pinned, progress } from './site.js?v=f568fe79';
+// /results: the walk down the corridor, the filter on the wall, the 17 stories, the sixty days on the map
+import { FX, PHONE, $, $$, clamp, loop, near } from './site.js?v=7040fa34';
+const D = document, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 
-// ---- 1 the walk. x runs from 0 (the still) to 6 (the last website). The scroll chooses the stop, the way between two stops runs by itself in half a second:
-// so wherever you hold still, one website and its name stand in front of you. Inside a stop the page keeps coming a little closer with the scroll
-{ const s = $('[data-wk]'), h = $('.wk__h', s), cs = $$('.wk__c', s), N = cs.length, parts = cs.map((c) => [$('.wk__p', c), $('.wk__p .u-w .pane', c), $('.wk__w', c)]);
-  const G0 = .085, stop = (g) => { if (g < G0) return [0, g / G0]; const f = Math.min(N - 1e-6, (g - G0) / (1 - G0) * N), i = Math.floor(f); return [i + 1, f - i]; };
-  const put = (x) => { const w = innerWidth, A = w * .215;
-    h.style.setProperty('--ho', clamp(1.16 - x * 3.4)); h.style.setProperty('--hy', -x * 60 + 'px'); h.style.setProperty('--so', clamp(1.05 - x * 1.7)); h.style.setProperty('--ss', 1 + x * .42); h.classList.toggle('off', x > .62);
-    cs.forEach((c, i) => { const d = i + 1 - x, [box, p, t] = parts[i], sd = i % 2 ? -1 : 1, hide = d > 3 || d < -1; box.style.visibility = hide ? 'hidden' : 'visible'; const on = Math.abs(d) < .3; if (c.classList.contains('on') !== on) { c.classList.toggle('on', on); t.inert = !on; } if (hide) { t.style.opacity = 0; return; }
-      const k = d >= 0 ? 1 / (1 + 2.3 * d) : 1 + -d * 1.5, X = d >= 0 ? sd * A * k ** 1.6 : sd * (A + -d * w * .62), o = d >= 0 ? clamp(2.7 - d) * clamp((x - .1) * 2.8) : clamp(1.45 + d * 2.7), Y = d >= 0 ? (1 - k) * -innerHeight * .035 : -d * innerHeight * .1;
-      box.style.transform = `translate(-50%,-50%) translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0) scale(${k.toFixed(4)})`; box.style.opacity = o.toFixed(3); box.style.zIndex = 20 - Math.round(d * 3); box.style.setProperty('--pool', clamp(1 - Math.abs(d)).toFixed(2)); p.style.transform = `rotateY(${(-sd * (11 + clamp(-d) * 34 + clamp(d) * 10)).toFixed(2)}deg)`; p.style.setProperty('--in', clamp(1 - d, 0, 1.6).toFixed(3)); p.style.setProperty('--fog', clamp((d - .2) * .5, 0, .84).toFixed(3));
-      t.style.opacity = clamp((.5 - Math.abs(d)) * 4.6).toFixed(3); t.style.transform = `translateY(calc(-50% + ${(d * 70).toFixed(1)}px))`; }); };
-  let x = -1, v = 0, e = 0, t0 = 0;
-  if (FX) pinned(s, (g, t) => { if (PHONE.matches) return; const [i, f] = stop(g), go = i ? i - .06 + f * .08 : f * .05, dt = clamp((t - t0) / 1000, 0, .12); t0 = t; if (x < 0) x = go; e = go; for (let k = 0; k < 10; k++) { v += (92 * (e - x) - 19.2 * v) * dt / 10; x += v * dt / 10; } if (Math.abs(e - x) < .0004 && Math.abs(v) < .002) { x = e; v = 0; } put(x); }, { ease: .4 });
-  // all six are here before you set out: no page may arrive empty
-  if (FX && !PHONE.matches) addEventListener('load', () => $$('.u-w img', s).forEach((i) => (i.loading = 'eager')));
-  // upright screens: each one turns towards you as it comes up
-  if (FX) cs.forEach((c) => { const p = $('.wk__p', c); loop(c, () => { if (!PHONE.matches) return; const r = c.getBoundingClientRect(), v = clamp((r.top + r.height * .4 - innerHeight * .46) / (innerHeight * .5)); p.style.setProperty('--far', (v * v).toFixed(3)); }); });
-  PHONE.addEventListener('change', () => { cs.forEach((c, i) => { for (const e of parts[i]) e.removeAttribute('style'); parts[i][2].inert = false; }); });
+// ---- the corridor. Distances follow the css: X, P and u; every window fades in out of the light at the far end
+const co = $('[data-co]');
+if (co && FX) {
+  const pin = $('.co__pin', co), cam = $('.co__cam', co), ws = $$('.co__w', co), bars = $$('.co__bar', co), end = $('.co__end', co), txt = $('.co__t', co), line = $('.co__p', co), hd = $('.hd'); let W, S, P, u, X, o0, x = -1, t0 = 0, px = 0, tx = 0;
+  const size = () => { W = pin.clientWidth; S = pin.clientHeight; const ph = PHONE.matches; u = ph ? W / 660 : S / 744; P = ph ? W * 2.3 : S * 1.34; X = W * (ph ? .64 : .53); o0 = 50 - (parseFloat(getComputedStyle(co).getPropertyValue('--tb')) / 2 + 32) / S * 100; }; size(); new ResizeObserver(size).observe(pin);
+  let go = 0; const rest = () => { if (go) return; go = performance.now(); co.classList.add('go'); $$('.co__w img', co).forEach((i) => { i.decoding = 'sync'; i.loading = 'eager'; }); }, soon = () => setTimeout(rest, 1900); D.readyState === 'complete' ? soon() : addEventListener('load', soon, { once: true }); addEventListener('scroll', rest, { once: true, passive: true });
+  if (matchMedia('(hover:hover)').matches) co.addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth - .5) * 90; }, { passive: true });
+  loop(co, (t) => {
+    t0 ||= t; const r = co.getBoundingClientRect(), g = clamp((hd.offsetHeight - r.top) / Math.max(1, r.height - S)); if (x < 0) x = g; x += (g - x) * .13; px += (tx - px) * .05;
+    const k = clamp((t - t0) / 1500), drift = -900 * u * (1 - k) ** 3 + Math.sin((t - t0) / 5200) * 26 * u * (1 - x), c = x * (.2 * P + 700 * u * 5.72) + drift, f = smooth(.015, .17, x), ph = PHONE.matches;
+    co.style.setProperty('--f', f.toFixed(3)); const q = px.toFixed(0) + 'px'; if (co._q !== q) { co._q = q; co.style.setProperty('--px', q); } if (ph) co.style.setProperty('--oy', mix(o0, 45, f).toFixed(2) + '%'); else co.style.removeProperty('--oy');
+    cam.style.transform = `translate3d(0,0,${c.toFixed(1)}px)`; const a = mix(ph ? 2 : 1.62, 2.8, f) * P, b = mix(ph ? 3.6 : 2.5, 5, f) * P, a2 = ph ? a : mix(1.62, 1.8, f) * P, b2 = ph ? b : mix(2.5, 2.8, f) * P, out = P * X / (W / 2) * .86;
+    for (const w of ws) { const d = 1.2 * P + 700 * u * w.dataset.n - c, o = d + 312 * u < out ? 0 : (ph ? 1 : smooth(.9 * P, 1.18 * P, d)) * (1 - smooth(a2, b2, d)), no = o < .012; if (w._no !== no) { w._no = no; w.style.display = no ? 'none' : ''; } if (!no) w.style.opacity = (w.dataset.n > 2 ? o * (go ? clamp((t - go) / 700) : 0) : o).toFixed(3); }
+    bars.forEach((w, i) => { const d = 1.2 * P + 700 * u * i - 350 * u - c, o = d < P * .12 ? 0 : 1 - smooth(a, b, d); w.style.opacity = o.toFixed(3); });
+    end.style.opacity = (f * mix(.55, 1, smooth(.15, .6, x))).toFixed(3); const o = 1 - smooth(.008, .1, x); txt.style.opacity = o.toFixed(3); txt.style.transform = `scale(${(1 + x * 1.6).toFixed(4)})`; txt.style.visibility = o < .02 ? 'hidden' : ''; line.style.opacity = (smooth(.12, .2, x) * (1 - smooth(.78, .88, x))).toFixed(3);
+  });
 }
 
-// ---- 2 the index
-{ const s = $('[data-ix]'), ul = $('.ix__l', s), li = $$('.ix__l>li[data-k]', s), st = $('[data-stage]', s), tp = new Map($$('template[data-k]', s).map((t) => [t.dataset.k, t])), WIDE = matchMedia('(min-width:1000px)'), made = new Map(), nEl = $('[data-n]', s), ofEl = $('[data-of]', s), qEl = $('.ix__k [data-q]', s), cap = $('[data-cap]', s); let cur = null, own = false;
-  const ds = li.map((l) => $('details', l)), list = () => li.filter((l) => !l.hidden);
-  const make = (k) => { if (made.has(k)) return made.get(k); const n = tp.get(k).content.firstElementChild.cloneNode(true); $$('img', n).forEach((i) => (i.loading = 'eager')); $$('li', n).forEach((x, i) => x.style.setProperty('--k', i)); st.append(n); made.set(k, n); return n; };
-  // a picture may only come forward once it is decoded. Until then the one before it stays, with its own caption
-  const ready = new Map(), load = (k) => { if (!ready.has(k)) { const n = make(k), im = $$('img', n); im.forEach((i) => (i.decoding = 'sync')); const p = Promise.all(im.map((i) => i.decode())).then(() => { p.ok = true; return true; }, () => { ready.delete(k); return false; }); p.ok = !im.length; ready.set(k, p); } return ready.get(k); };
-  let up = null, z = 1;
-  // words and pictures change places along one edge that runs down the pane: nothing lies on top of the words, and the pane is never bare
-  const bring = (l, n = make(l.dataset.k)) => { const a = list(); nEl.textContent = a.indexOf(l) + 1; ofEl.textContent = a.length; qEl.textContent = $('.ix__m [data-q],.ix__m .ix__q span', l).textContent; cap.hidden = n.classList.contains('ix__w'); qEl.parentElement.style.visibility = cap.hidden ? 'hidden' : '';
-    if (up === n) return; const first = !up; up = n; n.style.zIndex = ++z; if (first) n.style.transition = 'none'; void n.offsetWidth; n.classList.remove('go'); n.classList.add('on'); if (first) { void n.offsetWidth; n.style.transition = ''; } for (const o of st.children) if (o !== n && (cap.hidden || o.classList.contains('ix__w'))) o.classList.add('go'); clearTimeout(bring.t); const rest = () => { for (const o of st.children) if (o !== n) o.classList.remove('on', 'go'); }; if (FX) bring.t = setTimeout(rest, 780); else rest(); };
-  // the neighbours load one after another, so the line you are on always goes first
-  const ahead = async (l) => { const a = list(), i = a.indexOf(l); for (const d of [1, -1, 2, 3, -2]) { if (cur !== l) return; if (a[i + d]) await load(a[i + d].dataset.k); } };
-  // the very first picture has nothing before it: until it is here, the search phrase of that client stands in its place
-  const phrase = (l) => { const n = document.createElement('div'), p = document.createElement('p'), u = document.createElement('ul'), i = document.createElement('li'); n.className = 'ix__w'; p.className = 'ix__wt'; p.textContent = 'What their customers search for'; i.textContent = $('.ix__m .ix__q span', l).textContent; u.append(i); n.append(p, u); st.append(n); return n; };
-  const show = (l) => { if (!l || l === cur || !WIDE.matches) return; cur?.classList.remove('on'); cur = l; l.classList.add('on'); const p = load(l.dataset.k); if (p.ok) { bring(l); ahead(l); return; } if (!up) bring(l, phrase(l)); p.then((ok) => { if (cur !== l) return; if (ok) bring(l); ahead(l); }); };
-  // the line in the middle of the screen, until the pointer says otherwise
-  let my = -1; ul.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !WIDE.matches) return; my = e.clientY; own = true; ul.classList.add('has'); const l = e.target.closest('li[data-k]'); if (l) show(l); }); ul.addEventListener('pointerleave', () => { own = false; ul.classList.remove('has'); });
-  ul.addEventListener('focusin', (e) => { const l = e.target.closest('li[data-k]'); if (l && e.target.matches(':focus-visible')) { own = true; show(l); } }); ul.addEventListener('focusout', () => (own = false));
-  const mid = () => { if (!WIDE.matches) return; if (own && my >= 0) { const l = document.elementFromPoint(ul.getBoundingClientRect().left + 20, clamp(my, 90, innerHeight - 10))?.closest('li[data-k]'); if (l) show(l); return; } const m = innerHeight * .46; let b = null, d = 1e9; for (const l of list()) { const r = l.getBoundingClientRect(), e = r.top > m ? r.top - m : r.bottom < m ? m - r.bottom : 0; if (e < d) { d = e; b = l; } } show(b); };
-  let raf = 0; addEventListener('scroll', () => { raf ||= requestAnimationFrame(() => { raf = 0; const r = s.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) mid(); }); }, { passive: true }); near(s, (v) => v && mid(), '40% 0px'); once(s, async () => { if (WIDE.matches) for (const l of list().slice(0, 4)) await load(l.dataset.k); }, '160% 0px'); WIDE.addEventListener('change', () => { cur = null; mid(); });
-  // one story open at a time. The line you pressed stays where it is
-  const open = (d, on = true, top = false) => { const sm = $('summary', d), y = sm.getBoundingClientRect().top; if (on) ds.forEach((x) => x !== d && (x.open = false)); d.open = on; const dy = sm.getBoundingClientRect().top - y; if (dy) scrollBy({ top: dy, behavior: 'instant' }); if (top) scrollTo({ top: sm.getBoundingClientRect().top + scrollY - 76, behavior: FX ? 'smooth' : 'auto' }); if (on) show(d.parentElement); };
-  ds.forEach((d) => { d.removeAttribute('name'); $('summary', d).addEventListener('click', (e) => { e.preventDefault(); const on = !d.open; open(d, on, on && !WIDE.matches); });
-    $$('[data-step]', d).forEach((b) => b.addEventListener('click', () => { const a = list(), n = a[(a.indexOf(d.parentElement) + +b.dataset.step + a.length) % a.length], t = $('details', n); open(t, true, true); $('summary', t).focus({ preventScroll: true }); })); });
-  if (WIDE.matches && !location.hash) ds[0].open = false;
-  // an address such as /results#raich-law opens that story
-  const byHash = (how = 'smooth') => { const d = ds.find((x) => '#' + x.id === location.hash); if (!d) return; if (d.parentElement.hidden) filter('all'); ds.forEach((x) => (x.open = x === d)); requestAnimationFrame(() => { scrollTo({ top: $('summary', d).getBoundingClientRect().top + scrollY - 100, behavior: FX ? how : 'auto' }); show(d.parentElement); }); };
-  addEventListener('hashchange', () => byHash()); if (location.hash) { byHash('instant'); addEventListener('load', () => setTimeout(() => byHash('instant'), 60)); }
-  document.addEventListener('click', (e) => { const a = e.target.closest('main a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey) return; const d = ds.find((x) => '#' + x.id === a.getAttribute('href')); if (!d) return; e.preventDefault(); history.pushState(null, '', a.getAttribute('href')); byHash(); $('summary', d).focus({ preventScroll: true }); });
-  // by trade
-  const fs = $$('[data-f]', s), say = $('[data-count]', s); function filter(f, tell) { li.forEach((l) => { l.hidden = f !== 'all' && l.dataset.g !== f; if (l.hidden) $('details', l).open = false; }); const a = list(); a.forEach((l, i) => { $('.ix__n', l).innerHTML = `<b>${i + 1}</b> of ${a.length}`; }); if (tell) say.textContent = `${a.length} clients shown`; cur?.classList.remove('on'); cur = null; if (!WIDE.matches && tell) ds[li.indexOf(a[0])].open = true; mid(); }
-  $('.ix__f', s).addEventListener('tab', (e) => filter(fs[e.detail].dataset.f, true));
+// ---- the walk past six websites. The scroll chooses the stop, the way between two stops runs by itself: wherever you hold still, one website and its words stand in front of you
+const wkS = $('[data-wk]');
+if (wkS && FX) {
+  const pin = $('.wk__pin', wkS), head = $('.wk__h', wkS), cs = $$('.wk__c', wkS), N = cs.length, box = cs.map((c) => $('.wk__p', c)), wd = cs.map((c) => $('.wk__w', c)), sl = cs.map((c) => $('.wk__s', c)), tick = $$('.wk__b i', wkS), wide = matchMedia('(min-width:1000px) and (min-aspect-ratio:1/1) and (min-height:560px)'), low = matchMedia('(max-height:559px)');
+  let mode = '', x = -1, v = 0, t0 = 0, W = 0, S = 0, top = 0, bh = 0, px = 0, tx = 0;
+  const size = () => { const m = wide.matches ? 'w' : low.matches ? '' : 'p'; if (m !== mode) { mode = m; wkS.classList.toggle('on', !!m); wkS.classList.toggle('wk--p', m === 'p'); if (!m) [...box, ...wd, ...sl].forEach((e, i) => { e.removeAttribute('style'); e.inert = false; }); } wkS.style.setProperty('--hh', (m === 'p' ? head.offsetHeight : 0) + 'px'); W = innerWidth; S = $('.wk__l', wkS).clientHeight - (m === 'w' ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar')) || 0 : 0); top = parseFloat(getComputedStyle(pin).top) || 0; bh = box[0].offsetHeight; x = -1; };
+  size(); new ResizeObserver(size).observe(head); addEventListener('resize', size); addEventListener('load', size);
+  if (matchMedia('(hover:hover)').matches) wkS.addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - .5; }, { passive: true });
+  const put = () => { const p = mode === 'p', vp = W * (p ? .3 : .37), x0 = W * (p ? .53 : .735), hd = p ? 0 : hdr0.offsetHeight, y0 = p ? 26 + bh / 2 : hd + (S - hd - 70) / 2, vy = p ? y0 - bh * .12 : y0 - bh * .06;
+    cs.forEach((c, i) => { const d = i - x, b = box[i], w = wd[i], off = d > 5.2 || d < -.72; b.style.visibility = off ? 'hidden' : 'visible'; const cur = Math.abs(d) < .5; if (c.classList.contains('cur') !== cur) { c.classList.toggle('cur', cur); w.inert = !cur; }
+      const o = clamp((.34 - Math.abs(d)) * 6); w.style.opacity = o.toFixed(3); w.style.visibility = o ? 'visible' : 'hidden'; w.style.transform = `translate3d(0,${(d * 36).toFixed(1)}px,0)`; tick[i].style.setProperty('--g', clamp(x - i + 1).toFixed(3)); if (off) return;
+      const k = d >= 0 ? 1 / (1 + d * .48) : 1 - d * .8; b.style.transform = `translate3d(${(vp + (x0 - vp) * k - Math.min(0, d) * W * (p ? .9 : .5)).toFixed(1)}px,${(vy + (y0 - vy) * k).toFixed(1)}px,0) translate(-50%,-50%) scale(${k.toFixed(4)})`; b.style.zIndex = 20 - i; b.style.opacity = (d < 0 ? clamp(2.4 + d * 3.4) : clamp(5.4 - d)).toFixed(3); sl[i].style.transform = `rotateY(${(-13 - clamp(d, 0, 3) * 5 + clamp(-d) * -14 + px * 7).toFixed(2)}deg)`; b.style.setProperty('--fog', clamp(d * .2, 0, .72).toFixed(3)); }); };
+  const hdr0 = $('.hd');
+  loop(wkS, (t) => { if (!mode) return; const r = wkS.getBoundingClientRect(), g = clamp((top - r.top) / Math.max(1, r.height - pin.offsetHeight)) * N, i = Math.min(N - 1, Math.floor(g)), e = i + (i < N - 1 ? clamp(g - i) * .1 : 0), dt = clamp((t - t0) / 1000, 0, .1); t0 = t; px += (tx - px) * .06; if (x < 0) x = e; for (let k = 0; k < 8; k++) { v += (74 * (e - x) - 17.2 * v) * dt / 8; x += v * dt / 8; } if (x < 0) x = 0; put(); });
+  // no website may arrive empty
+  const early = near(wkS, (on) => { if (on) { early.disconnect(); $$('img', wkS).forEach((i) => { if (i.closest('.pane').offsetParent) { i.decoding = 'sync'; i.loading = 'eager'; } }); } }, '180% 0px');
 }
 
-// ---- 3 the light spreads: first to three miles, then to six
-{ const v = $('.sx__v'); if (FX) { v.style.setProperty('--r', 0); progress(v, (p) => v.style.setProperty('--r', (p * p * (3 - 2 * p)).toFixed(3)), { from: .7, to: .1 }); } }
+// ---- the wall: the filter
+const wall = $('.rh'), row = $('.walk__t', wall), items = $$('.rw[data-k]', wall), fb = $$('.seg button', wall), hdr = $('.hd');
+$('[data-tabs]', wall).addEventListener('tab', (e) => {
+  const g = fb[e.detail].dataset.f; let n = 0; for (const li of items) { li.hidden = g !== 'all' && li.dataset.g !== g; if (!li.hidden) n++; }
+  const sg = $('.seg', wall), b = fb[e.detail]; sg.scrollTo({ left: b.offsetLeft - (sg.clientWidth - b.offsetWidth) / 2, behavior: FX ? 'smooth' : 'auto' });
+  $('[data-count]', wall).textContent = `${n} clients shown`; const top = wall.getBoundingClientRect().top + scrollY - hdr.offsetHeight; if (scrollY > top) scrollTo({ top, behavior: 'instant' }); row.scrollLeft = 0;
+  if (FX) items.filter((l) => !l.hidden).slice(0, 7).forEach((l, i) => l.animate([{ opacity: 0, transform: 'translateX(120px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: i * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+});
+
+// keyboard: this wall moves faster than the page scrolls, so the place of the chosen card is worked out here
+wall.addEventListener('focusin', (e) => {
+  const li = e.target.closest('.rw'), b = li?.getBoundingClientRect(); if (!li || !wall.classList.contains('on') || !e.target.matches(':focus-visible') || (b.left >= 40 && b.right <= innerWidth - 40)) return;
+  const r = wall.getBoundingClientRect(), h = hdr.offsetHeight, k = clamp((b.left - row.getBoundingClientRect().left + (b.width - innerWidth) / 2) / (row.scrollWidth - innerWidth)); scrollTo({ top: r.top + scrollY - h + k * (r.height - innerHeight + h), behavior: 'instant' });
+});
+
+// ---- the stories: the article itself moves into the window and back
+const home = $('.stories>.wrap'), order = items.map((li) => li.dataset.k).filter((k) => D.getElementById(k)), linkOf = (k) => $(`.rw[data-k="${k}"] .rw__a`), nameOf = (k) => $('h3', D.getElementById(k)).textContent; let dlg, now = null, from = null;
+$('[data-wk]')?.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); from = a; open(a.getAttribute('href').slice(1), true); });
+function make() {
+  dlg = D.createElement('dialog'); dlg.className = 'sd'; dlg.innerHTML = '<button class="sd__x" type="button" aria-label="Close this story">Close</button><div class="sd__n"><button type="button" data-p><span>Previous</span><b></b></button><button type="button" data-n><span>Next</span><b></b></button></div>'; $('main').append(dlg);
+  $('.sd__x', dlg).onclick = () => dlg.close(); $('[data-p]', dlg).onclick = () => step(-1); $('[data-n]', dlg).onclick = () => step(1);
+  addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && dlg.open) step(d); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) return dlg.close(); const a = e.target.closest('a[href="#start"]'); if (a) { e.preventDefault(); now = null; dlg.close(); const s = D.getElementById('start'); s.scrollIntoView({ behavior: FX ? 'smooth' : 'auto' }); $('input', s).focus({ preventScroll: true }); } });
+  dlg.addEventListener('close', () => { const k = now; put(null); D.documentElement.style.overflow = ''; history.replaceState(null, '', location.pathname + location.search); if (k) (from?.isConnected && !from.closest('[inert]') ? from : linkOf(k))?.focus({ preventScroll: true }); from = null; });
+}
+function put(k) {
+  const old = $('.st', dlg); if (old) home.append(old); now = k; if (!k) return; const a = D.getElementById(k); $$('img', a).forEach((i) => (i.loading = 'eager')); dlg.prepend(a); a.scrollTop = 0; $('.st__b', a).scrollTop = 0; dlg.setAttribute('aria-labelledby', 'h-' + k);
+  const i = order.indexOf(k), n = order.length; for (const [s, d, w] of [['[data-p]', -1, 'Previous'], ['[data-n]', 1, 'Next']]) { const b = $(s, dlg), t = nameOf(order[(i + d + n) % n]); $('b', b).textContent = t; b.setAttribute('aria-label', `${w} client: ${t}`); }
+}
+function step(d) { const k = order[(order.indexOf(now) + d + order.length) % order.length]; put(k); if (FX) $('.st', dlg).animate([{ opacity: 0, transform: `translateX(${d * 90}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }); history.replaceState(null, '', '#' + k); $('h3', dlg).focus({ preventScroll: true }); }
+function open(k, push) { if (!order.includes(k)) return; if (!dlg) make(); put(k); if (push) history.pushState(null, '', '#' + k); D.documentElement.style.overflow = 'hidden'; if (!dlg.open) dlg.showModal(); $('h3', dlg).focus({ preventScroll: true }); }
+row.addEventListener('click', (e) => {
+  const a = e.target.closest('.rw__a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; const k = a.parentElement.dataset.k; if (!order.includes(k)) return; e.preventDefault();
+  // the window on the wall grows into the large one
+  if (!FX || !D.startViewTransition) return open(k, true); const w = $('.win', a); w.style.viewTransitionName = 'site'; const v = D.startViewTransition(() => { w.style.viewTransitionName = ''; open(k, true); const b = $('.win', dlg); b.style.viewTransitionName = 'site'; dlg.style.animation = 'none'; });
+  v.finished.finally(() => { $$('.sd .win,.stories .win').forEach((b) => (b.style.viewTransitionName = '')); setTimeout(() => (dlg.style.animation = ''), 500); });
+});
+const byHash = () => { const k = decodeURIComponent(location.hash.slice(1)); if (order.includes(k)) open(k); else if (dlg?.open) dlg.close(); };
+addEventListener('popstate', byHash); addEventListener('hashchange', byHash); byHash();
+// a story opened by its address keeps the focus: the browser would hand it back to the page after loading
+addEventListener('load', () => setTimeout(() => { if (dlg?.open && !dlg.contains(D.activeElement)) $('h3', dlg).focus({ preventScroll: true }); }, 80));
+
+// ---- sixty days: a drawn town, a ring of three or six miles, and the points inside it that light up from the middle
+const sx = $('[data-sx]');
+if (sx) {
+  const box = $('.sx__m', sx), cv = $('canvas', box), g = cv.getContext('2d'), bs = $$('.sx__l button', sx), tag = $('.sx__r', box), sb = $$('.sx__s button', box), word = { 3: 'three', 6: 'six' }; let cur = 0, on = 1, W = 0, S = 0, v = 0, raf = 0, base = null;
+  const rnd = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const geo = () => { const m = +bs[cur].dataset.m, lo = 84, hi = S - $('.sx__c', box).offsetHeight - 34, R = Math.min(W * .43, (hi - lo) / 2 - 6); return { m, R, k: R / m, x: W / 2, y: (lo + hi) / 2 }; };
+  function town() {   // streets, water and parks: a different one for every client
+    base = D.createElement('canvas'); base.width = cv.width; base.height = cv.height; const c = base.getContext('2d'), q = cv.width / W, { k, x, y, m } = geo(), r = rnd(977 + cur * 7919), L = Math.hypot(W, S), a = (r() - .5) * .5, st = m > 3 ? .5 : .28;
+    c.scale(q, q); const G = c.createRadialGradient(x, y, 0, x, y, L * .6); G.addColorStop(0, '#281045'); G.addColorStop(1, '#120325'); c.fillStyle = G; c.fillRect(0, 0, W, S); c.save(); c.translate(x, y); c.rotate(a); c.lineCap = 'round';
+    for (let i = 0; i < 7; i++) { c.fillStyle = i % 3 ? 'rgba(211,194,228,.13)' : 'rgba(162,145,187,.13)'; const w = (.5 + r() * .9) * k * m / 3.4, h = (.4 + r() * .7) * k * m / 3.4; c.beginPath(); c.roundRect((r() - .5) * W * 1.1, (r() - .5) * S * 1.1, w, h, 16); c.fill(); }
+    const n = Math.ceil(L / 2 / (st * k)); for (let i = -n; i <= n; i++) { const big = ((i % 4) + 4) % 4 === 0, o = i * st * k + (r() - .5) * st * k * .35; c.strokeStyle = big ? 'rgba(168,150,194,.34)' : 'rgba(168,150,194,.13)'; c.lineWidth = big ? 3.5 : 1.5; for (const v of [0, 1]) { if (!big && r() < .16) continue; const s = big ? L : L * (.35 + r() * .5), e = big ? 0 : (r() - .5) * L * .4; c.beginPath(); v ? (c.moveTo(o, -s + e), c.lineTo(o, s + e)) : (c.moveTo(-s + e, o), c.lineTo(s + e, o)); c.stroke(); } }
+    c.strokeStyle = 'rgba(234,216,251,.42)'; c.lineWidth = 7; const h = (r() - .5) * S * .8; c.beginPath(); c.moveTo(-L, h - L * .3 * (r() - .3)); c.bezierCurveTo(-L * .3, h, L * .1, h + 90 * (r() - .5) * 4, L, h + L * .4 * (r() - .5)); c.stroke(); c.restore();
+  }
+  function draw() {
+    const { m, R, k, x, y } = geo(), q = cv.width / W, s = m > 3 ? 1.12 : .66; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0); g.scale(q, q);
+    g.fillStyle = `rgba(224,187,117,${.13 * v})`; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.setLineDash([2, 11]); g.lineCap = 'round'; g.lineWidth = 4; g.strokeStyle = v > .5 ? '#EAC581' : '#A796C2'; g.stroke(); g.setLineDash([]);
+    for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) { const a = (i + (j & 1) / 2) * s * k, b = j * s * .866 * k, d = Math.hypot(a, b) / R; if (d > .93 || d < .08) continue; const l = clamp((v * 1.5 - d) / .3), z = Math.min(11, R * .042); if (l < 1) { g.globalAlpha = 1 - l; g.fillStyle = '#72608A'; g.beginPath(); g.arc(x + a, y + b, z * .52, 0, 7); g.fill(); } if (l > 0) { g.globalAlpha = l; const p = z * (1 + .7 * Math.sin(l * Math.PI)); g.fillStyle = 'rgba(224,187,117,.26)'; g.beginPath(); g.arc(x + a, y + b, p * 1.9, 0, 7); g.fill(); g.fillStyle = '#E0BB75'; g.beginPath(); g.arc(x + a, y + b, p, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y + 6); g.bezierCurveTo(x - 9, y - 9, x - 21, y - 16, x - 21, y - 30); g.arc(x, y - 30, 21, Math.PI, 0); g.bezierCurveTo(x + 21, y - 16, x + 9, y - 9, x, y + 6); g.fill(); g.fillStyle = v > .5 ? '#694296' : '#564A68'; g.beginPath(); g.arc(x, y - 30, 9.5, 0, 7); g.fill();
+  }
+  const go = () => { cancelAnimationFrame(raf); const a = v, b = on, t0 = performance.now(); if (!FX) { v = b; return draw(); } const f = (t) => { const k = clamp((t - t0) / (b ? 1700 : 700)); v = mix(a, b, 1 - (1 - k) ** 2); draw(); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); };
+  const say = () => { const d = bs[cur].dataset, n = word[d.m]; $('[data-a]', sx).textContent = on ? `Top 3 in every neighborhood within ${n} miles` : `Not ranking anywhere within ${n} miles`; $('[data-b]', sx).textContent = `${d.n}, for “${$('b', bs[cur]).textContent}”, ${on ? 'after 60 days' : 'when we started'}`; $('[data-mi]', sx).textContent = `${d.m} miles`; };
+  const size = () => { W = box.clientWidth; S = box.clientHeight; const q = Math.min(devicePixelRatio, 2); cv.width = W * q; cv.height = S * q; town(); const { R, x, y } = geo(); tag.hidden = false; tag.style.transform = `translate(${(x + R * .71 - 6).toFixed()}px,${(y - R * .71 - 30).toFixed()}px)`; draw(); };
+  const pick = (i) => { cur = i; bs.forEach((b, j) => b.setAttribute('aria-pressed', j === i)); if (bs[i].parentElement.scrollWidth > bs[i].parentElement.clientWidth + 4) bs[i].parentElement.scrollTo({ left: bs[i].offsetLeft - 20, behavior: FX ? 'smooth' : 'auto' }); v = 0; size(); if (!on) { say(); draw(); sb[1].click(); } else { say(); go(); } };
+  bs.forEach((b, i) => { b.addEventListener('click', () => pick(i)); b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (i + d + bs.length) % bs.length; pick(n); bs[n].focus({ preventScroll: true }); }); });
+  $('.sx__s', sx).addEventListener('tab', (e) => { on = e.detail; say(); go(); });
+  if (!FX) v = 1; new ResizeObserver(() => { if (box.clientWidth !== W || box.clientHeight !== S) size(); }).observe(box); const o = near(box, (s) => { if (s) { o.disconnect(); v = 0; go(); } }, '0px 0px -30% 0px');
+}
+// ---- reached against promised
+const tn = $('[data-tn]'); $$('.tn__l li:not(.tn__f)', tn).forEach((l, i) => l.style.setProperty('--i', i)); $('[data-tabs]', tn).addEventListener('tab', (e) => tn.classList.toggle('b', e.detail === 1));

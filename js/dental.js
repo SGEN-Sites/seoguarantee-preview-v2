@@ -1,20 +1,17 @@
-// /industries/dental: ten marks on the arch, the three gaps in the line of a visit.
-import { FX, HOVER, $, $$, clamp } from './site.js?v=f568fe79';
-
-// ---- the arch. Press a mark, use the arrow keys, or draw the light along the gold line. Below 1000 px the marks are a list, one open
-{ const s = $('[data-kinds]'), w = $('.pr__w', s), it = $$('.pr__i', s), bs = it.map((x) => $('button', x)), g = $('.pr__g', s), wide = matchMedia('(min-width:1000px) and (min-aspect-ratio:1/1)'); let k = 0, drag = false;
-  const put = () => { if (k < 0) return; const r = w.getBoundingClientRect(), c = getComputedStyle(it[k]), a = $('.pr__s', s).getBoundingClientRect(); g.style.transform = `translate(${c.getPropertyValue('--u') * r.width}px,${c.getPropertyValue('--y') * a.height}px)`; g.classList.add('on'); };
-  const set = (i) => { k = i; it.forEach((x, j) => x.classList.toggle('on', j === i)); bs.forEach((b, j) => b.setAttribute('aria-expanded', j === i)); if (wide.matches) put(); };
-  bs.forEach((b, i) => { b.addEventListener('click', () => { if (wide.matches) return set(i); const y = b.getBoundingClientRect().top; set(i === k ? -1 : i); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); if (k === i && (y > innerHeight * .42 || y < 60)) scrollBy({ top: b.getBoundingClientRect().top - 84, behavior: FX ? 'smooth' : 'instant' }); });
-    b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (i + d + bs.length) % bs.length; bs[n].focus({ preventScroll: wide.matches }); if (wide.matches) set(n); }); });
-  const at = (e) => { const r = w.getBoundingClientRect(); return clamp(Math.floor((e.clientX - r.left) / r.width * it.length), 0, it.length - 1); };
-  w.addEventListener('pointerdown', (e) => { if (!wide.matches || e.button || e.pointerType === 'touch') return; const a = $('.pr__s', s).getBoundingClientRect(); if (e.clientY > a.bottom + 70) return; drag = true; }); addEventListener('pointermove', (e) => { if (drag) { const i = at(e); if (i !== k) set(i); } }); addEventListener('pointerup', () => (drag = false)); w.addEventListener('dragstart', (e) => e.preventDefault());
-  if (wide.matches) put(); new ResizeObserver(() => wide.matches && put()).observe(w); wide.addEventListener('change', () => { if (wide.matches && k < 0) set(0); });
+// /industries/dental: the kind of practice (search typed, page and category arrive), and the before and after switch
+import { FX, PHONE, $, $$, near } from './site.js?v=7040fa34';
+if (PHONE.matches) $('.de-h .scene')?.removeAttribute('data-depth');   // the phone shows another crop, without a depth map
+for (const box of $$('[data-kinds]')) {
+  const l = $('.de-k__l', box), B = $$('button', l), P = $$('.de-p', box), hl = $('.de-k__hl', l), Q = P.map((p) => $('[data-q]', p).textContent); let k = 0, t = 0;
+  const plate = () => { const b = B[k]; hl.style.cssText = `height:${b.offsetHeight}px;width:${b.offsetWidth}px;transform:translate(${b.offsetLeft}px,${b.offsetTop}px)`; };
+  const say = (el, s) => { clearTimeout(t); if (!FX) { el.textContent = s; return; } let n = 0; const go = () => { el.textContent = s.slice(0, ++n); if (n < s.length) t = setTimeout(go, 26); }; go(); };
+  const pick = (i, f) => { say($('[data-q]', P[k]), Q[k]); k = (i + B.length) % B.length; B.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); P.forEach((p, j) => { p.classList.toggle('on', j === k); p.inert = j !== k; }); say($('[data-q]', P[k]), Q[k]); plate(); if (l.scrollWidth > l.clientWidth + 4) l.scrollTo({ left: B[k].offsetLeft - (l.clientWidth - B[k].offsetWidth) / 2, behavior: FX ? 'smooth' : 'auto' }); if (f) B[k].focus({ preventScroll: true }); };
+  B.forEach((b, i) => { b.addEventListener('click', () => pick(i)); b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick(i + d, true); } }); });
+  P.forEach((p, j) => { p.inert = j !== 0; }); plate(); const ro = new ResizeObserver(plate); [l, ...B].forEach((e) => ro.observe(e));
 }
-
-// ---- the visit. The light comes from the phone and runs as far as the first gap that is still open
-{ const s = $('[data-gaps]'), it = $$('.gp__i', s);
-  it.forEach((x) => { for (const c of ['ln', 'br']) { const l = document.createElement('i'); l.className = c; l.setAttribute('aria-hidden', 'true'); x.append(l); } });
-  const flow = () => { let on = true, n = 0; it.forEach((x) => { x.classList.toggle('in', on); on &&= x.classList.contains('ok'); if (on && !x.classList.contains('lit')) $('.ln', x).style.transitionDelay = n++ * .42 + 's'; else $('.ln', x).style.transitionDelay = '0s'; x.classList.toggle('lit', on); }); };
-  it.forEach((x) => { const b = $('button', x); b.addEventListener('click', () => { const v = !x.classList.contains('ok'); x.classList.toggle('ok', v); $('span', b).textContent = v ? 'What patients meet' : 'After we fix it'; flow(); }); });
+for (const box of $$('[data-checks]')) {
+  const seg = $('.seg', box), B = $$('button', seg), hl = document.createElement('span'); let k = 0, own = false; hl.className = 'seg__hl'; hl.setAttribute('aria-hidden', 'true'); seg.prepend(hl);
+  const put = () => { hl.style.width = B[k].offsetWidth + 'px'; hl.style.transform = `translateX(${B[k].offsetLeft}px)`; }, pick = (i) => { k = i; B.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); box.classList.toggle('fixed', k === 1); put(); };
+  B.forEach((b, i) => { b.addEventListener('click', () => { own = true; pick(i); }); b.addEventListener('keydown', (e) => { if (/Arrow(Left|Right)/.test(e.key)) { e.preventDefault(); own = true; pick(1 - k); B[k].focus(); } }); });
+  const ro = new ResizeObserver(put); [seg, ...B].forEach((e) => ro.observe(e)); let t; near($('.de-c__g', box), (v) => { clearTimeout(t); if (v && !own && FX) t = setTimeout(() => own || pick(1), 3200); }, '0px 0px -40% 0px');
 }

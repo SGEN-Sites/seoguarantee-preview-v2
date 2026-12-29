@@ -1,35 +1,59 @@
-// /services/local-seo: a street with three businesses and one customer, seven parts that fold on a phone, the client's own ranking grid, one line that goes on.
-import { FX, $, $$, clamp, near, once, progress } from './site.js?v=f568fe79';
+// /services/local-seo
+import { FX, $, $$, clamp, near, once, tabs } from './site.js?v=7040fa34';
 
-// ---- things that light up once when you reach them
-$$('[data-near]').forEach((e) => { const o = near(e, (v) => { if (v) { e.classList.add('in'); o.disconnect(); } }, '0px 0px -18% 0px'); });
+// ---- search from anywhere. Invented weights, shown as an illustration: distance counts most, then the match, then how well known a business is
+const box = $('[data-map]');
+if (box) {
+  const B = [[330, 268, .8, .5, 'Competitor A'], [742, 236, .62, .86, 'Competitor B'], [545, 520, .18, .16, 'Your business']], me = [.92, .9], on = [0, 0];
+  const inner = $('.lo-map__i', box), you = $('.lo-you', box), rows = $$('.lo-res__r', box), ln = $$('.lo-ln path', box), why = $('[data-live]', box), num = $('[data-n]', box), bl = $$('.b', box).map((e) => ({ e, x: +e.dataset.x, y: +e.dataset.y }));
+  let px = 470, py = 266, t = 0;
+  const val = (i, k) => (i === 2 && on[k] ? me[k] : B[i][2 + k]), far = (i, x, y) => Math.hypot(B[i][0] - x, B[i][1] - y), score = (i, x, y) => 1.5 * Math.exp(-far(i, x, y) / 230) + .5 * val(i, 0) + .5 * val(i, 1);
+  const order = (x, y) => [0, 1, 2].sort((a, b) => score(b, x, y) - score(a, x, y));
+  for (const b of bl) b.e.style.transitionDelay = Math.round(far(2, b.x, b.y) * .9) + 'ms';
+  const blocks = () => { let n = 0; for (const b of bl) { const f = order(b.x, b.y)[0] === 2; n += f; b.e.classList.toggle('on', f); for (const r of b.e.children) r.style.transitionDelay = b.e.style.transitionDelay; } num.textContent = `${n} of ${bl.length} blocks.`; };
+  const say = (o) => { const w = o[0], c = [0, 1, 2].sort((a, b) => far(a, px, py) - far(b, px, py))[0], n = B[w][4], y = w === 2 ? 'You come' : n + ' comes'; return w === c ? `${y} first here: ${w === 2 ? 'you are' : 'it is'} the closest${val(w, 0) > .7 ? ' and a good match' : ''}.` : `${y} first here, although ${c === 2 ? 'you are' : B[c][4] + ' is'} closer: ${val(w, 1) > .8 && val(w, 0) > .8 ? 'a better match and better known' : val(w, 1) > .8 ? 'better known' : 'a better match for the search'}.`; };
+  const put = () => {
+    you.style.left = px / 10 + '%'; you.style.top = py / 7 + '%'; const o = order(px, py);
+    o.forEach((i, r) => { rows[i].style.setProperty('--y', r); $('b', rows[i]).textContent = r + 1; }); rows.forEach((r, i) => { $('em', r).textContent = (far(i, px, py) / 210).toFixed(1) + ' mi'; ln[i].setAttribute('d', `M${px} ${py}L${B[i][0]} ${B[i][1]}`); ln[i].classList.toggle('w', i === o[0]); });
+    clearTimeout(t); t = setTimeout(() => { const s = say(o); if (why.textContent !== s) why.textContent = s; }, 90);
+  };
+  const lim = () => { const r = inner.getBoundingClientRect(), p = inner.parentElement.getBoundingClientRect(); return [(p.left - r.left) / r.width * 1000, (p.right - r.left) / r.width * 1000, (p.top - r.top) / r.height * 700, (p.bottom - r.top) / r.height * 700, 1000 / r.width]; };
+  const move = (x, y) => { const [a, b, c, d, k] = lim(); px = clamp(x, a + 40 * k, b - 40 * k); py = clamp(y, c + 44 * k, d - 40 * k); put(); };
+  const at = (e) => { const r = inner.getBoundingClientRect(); move((e.clientX - r.left) / r.width * 1000, (e.clientY - r.top) / r.height * 700); };
+  let drag = false, x0 = 0, y0 = 0; const moved = () => box.classList.add('moved');
+  you.addEventListener('pointerdown', (e) => { drag = true; you.setPointerCapture(e.pointerId); moved(); }); you.addEventListener('pointermove', (e) => { if (drag) at(e); }); for (const n of ['pointerup', 'pointercancel']) you.addEventListener(n, () => (drag = false));
+  inner.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; }); inner.addEventListener('click', (e) => { if (e.target.closest('.lo-you') || Math.hypot(e.clientX - x0, e.clientY - y0) > 10) return; moved(); at(e); });
+  you.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-28, 0], ArrowRight: [28, 0], ArrowUp: [0, -28], ArrowDown: [0, 28] }[e.key]; if (d) { e.preventDefault(); moved(); move(px + d[0], py + d[1]); } });
+  for (const b of $$('[data-sw]', box)) b.addEventListener('click', () => { const k = +b.dataset.sw; on[k] = on[k] ? 0 : 1; b.setAttribute('aria-checked', !!on[k]); blocks(); put(); });
+  inner.style.touchAction = 'pan-y'; put(); blocks();
+}
 
-// ---- 3 search from anywhere on the street. Invented weights, said so on the page: distance counts most, then the match, then how well known a business is
-{ const s = $('[data-map]'), B = [[346, .8, .5, 'Competitor A'], [696, .62, .86, 'Competitor B'], [460, .18, .16, 'Your business']], me = [.92, .9], on = [0, 0], rg = $('input[type=range]', s), dot = $('.lo3__d', s), rows = $$('.lo3__o p', s), gold = $('[data-gold]', s), num = $('[data-n]', s), why = $('[data-live]', s), mine = $('.lo3__b.me', s), v = $('.lo3__v', s); let t = 0;
-  const val = (i, k) => (i === 2 && on[k] ? me[k] : B[i][1 + k]), far = (i, x) => Math.abs(B[i][0] - x), score = (i, x) => 1.5 * Math.exp(-far(i, x) / 230) + .5 * val(i, 0) + .5 * val(i, 1), order = (x) => [0, 1, 2].sort((a, b) => score(b, x) - score(a, x));
-  const say = (o, x) => { const w = o[0], c = [0, 1, 2].sort((a, b) => far(a, x) - far(b, x))[0], n = B[w][3], y = w === 2 ? 'You come' : n + ' comes';
-    return (w === c ? `${y} first here: ${w === 2 ? 'you are' : 'it is'} the closest${val(w, 0) > .7 ? ' and a good match' : ''}.` : `${y} first here, although ${c === 2 ? 'you are' : B[c][3] + ' is'} closer: ${val(w, 1) > .8 && val(w, 0) > .8 ? 'a better match and better known' : val(w, 1) > .8 ? 'better known' : 'a better match for the search'}.`) + (w !== 2 && (on[0] || on[1]) ? ' Your ring has grown, but it does not reach this far yet.' : ''); };
-  const put = () => { const x = +rg.value, o = order(x); dot.style.left = x / 10 + '%'; o.forEach((i, r) => { rows[i].style.setProperty('--y', r); $('b', rows[i]).textContent = r + 1; }); rows.forEach((r, i) => ($('em', r).textContent = (far(i, x) / 210).toFixed(1) + ' mi')); rg.setAttribute('aria-valuetext', `${B[o[0]][3]} comes first`); clearTimeout(t); t = setTimeout(() => { const y = say(o, x); if (why.textContent !== y) why.textContent = y; }, 90); };
-  const street = () => { const w = []; for (let i = 0; i < 99; i++) { const x = ((i + .5) / 99) * 100; if (order(x * 10)[0] === 2) w.push(x); } gold.style.left = w[0] - .5 + '%'; gold.style.width = w[w.length - 1] - w[0] + 1 + '%'; num.textContent = `${w.length} of 99 blocks.`; mine.style.setProperty('--r', (.05 + .2 * (val(2, 0) + val(2, 1)) / 2).toFixed(3)); };
-  rg.addEventListener('input', () => { v.classList.add('moved'); put(); }); $$('[data-sw]', s).forEach((b) => b.addEventListener('click', () => { const k = +b.dataset.sw; on[k] = on[k] ? 0 : 1; b.setAttribute('aria-checked', !!on[k]); street(); put(); })); put(); street(); }
+// ---- things that switch on once when they come into view
+const see = (el, m = '0px 0px -22% 0px') => near(el, (v) => v && el.classList.add('in'), m);
+const mi = $('[data-min]'); if (mi) { $$('li', mi).forEach((l, i) => l.style.setProperty('--k', i)); see(mi); }
+$$('[data-bars]').forEach((b) => see(b));
 
-// ---- 5 seven parts: all open on wide screens, one at a time where the screen is upright
-{ const ls = $$('.lo5__l li'), up = matchMedia('(max-width:760px),(max-aspect-ratio:1/1)'), T = ls.map((l) => $('h3', l).textContent);
-  const set = () => ls.forEach((l, i) => { const h = $('h3', l), x = $('.lo5__x', l); if (!up.matches) { h.textContent = T[i]; x.hidden = false; return; } const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-controls', x.id); b.innerHTML = `<span>${T[i]}</span>` + "<svg class=\"ic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 6v20M6 16h20\"/></svg>"; h.replaceChildren(b); const open = (v) => { b.setAttribute('aria-expanded', v); x.hidden = !v; }; open(i === 0); b.addEventListener('click', () => open(x.hidden)); }); set(); up.addEventListener('change', set); }
+// ---- the profile fills in: by scrolling on wide screens, by itself on a phone, by choosing a part anywhere
+const pr = $('[data-fill]');
+if (pr) {
+  const L = $$('.lo-pl li', pr), P = $$('.lo-gbp li', pr), wide = matchMedia('(min-width:1000px) and (min-height:560px)'); let k = -1, auto = 0, touched = false;
+  const card = (i) => P.forEach((p, j) => { p.classList.toggle('ok', j <= i); p.classList.toggle('now', j === i); });
+  const go = (i) => { if (i === k) return; k = i; L.forEach((l, j) => { l.classList.toggle('on', j === i); $('button', l).setAttribute('aria-expanded', j === i); }); card(i); };
+  const pinned = () => FX && wide.matches, top = () => pr.getBoundingClientRect().top + scrollY - 76, room = () => pr.offsetHeight - innerHeight + 76;
+  const run = () => { if (pinned()) go(clamp(Math.floor((scrollY - top()) / room() * 7.2), 0, 6)); };
+  L.forEach((l, i) => $('button', l).addEventListener('click', () => { touched = true; clearInterval(auto); if (pinned()) scrollTo({ top: top() + room() * (i + .5) / 7.2, behavior: 'smooth' }); else { k === i && !wide.matches ? go(-2) : go(i); if (k < 0) card(6); } }));
+  addEventListener('scroll', run, { passive: true }); go(0); run(); if (!FX) card(6);
+  if (FX) near($('.lo-gbp', pr), (v) => { clearInterval(auto); if (!v || pinned() || touched) return; let i = 0; card(0); auto = setInterval(() => { card(++i); if (i >= 6) clearInterval(auto); }, 700); }, '0px 0px -30% 0px');
+}
 
-// ---- 6 the ranking grid. The customer stands on one of 25 measured points; the two large numbers say what a search from there finds
-{ const s = $('.lo6'), px = $('[data-px]', s), pl = $('.px__3', px), P = $$('.pt', px), c = $('.px__c', px), bs = $$('.lo6__b button', s), va = $('[data-va]', s), vb = $('[data-vb]', s), cap = $('[data-cap]', s), W = ['Most of the grid outside the top 3. Nine spots were measured.', 'Top 3 across the whole grid, measured at 25 spots.']; let k = 0, after = true, hand = false, tm = 0;
-  P.forEach((p, i) => p.style.setProperty('--dl', ((i % 5) + (i / 5 | 0)) * 45));
-  const say = () => c.setAttribute('aria-label', `Drag the customer, or use the arrow keys, to search from another spot. Row ${(k / 5 | 0) + 1}, column ${(k % 5) + 1}: ${P[k].dataset.a ? P[k].dataset.a + ' before' : 'not measured before'}, ${P[k].dataset.b} after 60 days`);
-  const go = (i) => { P[k].classList.remove('at'); k = i; const p = P[i]; p.classList.add('at'); c.style.left = p.style.left; c.style.top = p.style.top; pl.style.setProperty('--lx', p.style.left); pl.style.setProperty('--ly', p.style.top); va.textContent = p.dataset.a || 'Not measured'; va.classList.toggle('t', !p.dataset.a); vb.textContent = p.dataset.b; say(); };
-  const show = (a) => { after = a; px.classList.toggle('after', a); bs.forEach((b, i) => b.setAttribute('aria-pressed', !!i === a)); cap.textContent = W[+a]; };
-  bs.forEach((b, i) => b.addEventListener('click', () => { hand = true; clearTimeout(tm); show(!!i); }));
-  const at = (e) => { let m = 0, d = 1e9; P.forEach((p, i) => { const r = p.getBoundingClientRect(), q = Math.hypot(r.left - e.clientX, (r.top - e.clientY) * 1.2); if (q < d) { d = q; m = i; } }); if (m !== k && d < innerWidth * .2) go(m); };
-  let id = null, x0 = 0, y0 = 0; px.addEventListener('pointerdown', (e) => { if (e.button) return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; if (e.pointerType === 'mouse') { px.setPointerCapture(id); px.classList.add('drag'); at(e); } });
-  px.addEventListener('pointermove', (e) => { if (e.pointerId === id && (e.pointerType === 'mouse' || Math.abs(e.clientX - x0) > 8)) at(e); }); const end = (e) => { if (e.pointerId !== id) return; if (e.type === 'pointerup' && Math.hypot(e.clientX - x0, e.clientY - y0) < 12) at(e); id = null; px.classList.remove('drag'); }; px.addEventListener('pointerup', end); px.addEventListener('pointercancel', end);
-  c.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); go(clamp((k / 5 | 0) + d[1], 0, 4) * 5 + clamp((k % 5) + d[0], 0, 4)); });
-  go(0); // with motion the plate starts on "Before" and turns over once by itself, unless you were quicker
-  if (FX) { show(false); const o = near(px, (v) => { if (v) { o.disconnect(); tm = setTimeout(() => { if (!hand) show(true); }, 1700); } }, '0px 0px -42% 0px'); } }
-
-// ---- 7 the line runs on with your scroll
-if (FX) $$('[data-line]').forEach((e) => { let m = 0; progress(e, (p) => { if (p > m) { m = p; e.style.setProperty('--p', p.toFixed(3)); } }, { from: .8, to: .2 }); });
+// ---- map grid: before and after
+const gr = $('[data-gr]');
+if (gr) {
+  const s = $('.lo-px__s'), T = $$('i', gr), cap = $('[data-cap]'), W = ['Most of the grid outside the top 3. Nine spots were measured.', 'Top 3 across the whole grid, measured at 25 spots.'];
+  const put = (t, a) => { const v = a ? t.dataset.b : t.dataset.a; t.textContent = v; t.className = v === '' ? 'no' : +v < 4 ? 'top' : ''; }; let wait = [];
+  const show = (a) => { cap.textContent = W[a]; wait.forEach(clearTimeout); wait = []; T.forEach((t, i) => { if (!FX) return put(t, a); const d = ((i % 5) + (i / 5 | 0)) * 45; wait.push(setTimeout(() => t.classList.add('flip'), d), setTimeout(() => put(t, a), d + 260)); }); };
+  // with motion the switch, the numbers and the line below start on "Before" together and turn over once
+  if (FX) { $$('.seg button', s).forEach((b, i) => b.setAttribute('aria-pressed', !i)); T.forEach((t) => put(t, 0)); }
+  const go = tabs(s).go; let au = 0, hand = false; s.addEventListener('tab', (e) => { hand = true; clearTimeout(au); show(e.detail); }); cap.textContent = W[FX ? 0 : 1];
+  if (FX) { const o = near(gr, (v) => { if (v) { o.disconnect(); if (!hand) au = setTimeout(() => go(1), 1500); } }, '0px 0px -34% 0px'); }
+}

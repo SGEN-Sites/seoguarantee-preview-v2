@@ -1,5 +1,5 @@
 // sitemap: typing keeps only the pages that match; Enter opens the first one
-import { $, $$ } from './site.js?v=f568fe79';
+import { $, $$ } from './site.js?v=7040fa34';
 const I = $('#sf');
 if (I) {
   const L = $$('[data-find]'), G = $$('.sg,.sr,.sr__k,.sr__t'), n = $('[data-count]'), all = n.textContent, none = $('[data-none]'), syn = { dentist: 'dental', dentists: 'dental', price: 'guarantee works|guarantee terms', prices: 'guarantee works|guarantee terms', cost: 'guarantee works|guarantee terms', map: 'map|local', maps: 'map|local', phone: 'contact', email: 'contact', clients: 'client', reviews: 'review', chatgpt: 'ai|chatgpt', team: 'team|people' };

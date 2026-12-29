@@ -1,53 +1,47 @@
-// /industries: the lamp in the room of the chosen trade, the website of the name you point at, one light for each office, a light that runs down the ledger.
-import { FX, HOVER, $, $$, near, once, clamp } from './site.js?v=f568fe79';
+// /industries: the wall of trades, the clients behind the names, the city of offices, the eleven searches
+import { FX, PHONE, ROOT, $, $$, clamp, near, once } from './site.js?v=7040fa34';
+// one phrase typed once
+const say = (el, s) => { clearTimeout(el._t); if (!FX) { el.textContent = s; return; } let n = 0; const go = () => { el.textContent = s.slice(0, ++n); if (n < s.length) el._t = setTimeout(go, 34); }; el.textContent = '\u200b'; go(); };
 
-// ---- the index. Wide screens: point, press or tab. Upright screens: a list, one trade open. The first tap opens, the links inside lead on
-{ const s = $('[data-ix]'), it = $$('.ix__i', s), bs = it.map((x) => $('h2 button', x)), list = matchMedia('(max-width:760px),(max-aspect-ratio:1/1),(max-height:559px)'); let k = 0, t = 0;
-  const set = (i) => { k = i; it.forEach((x, j) => x.classList.toggle('on', j === i)); bs.forEach((b, j) => b.setAttribute('aria-expanded', j === i)); };
-  // in the list the tapped row stays under the finger; if it stands too low for its picture to be seen, the page carries it up
-  const open = (i) => { if (!list.matches) return set(i); const b = bs[i], y = b.getBoundingClientRect().top; set(i === k ? -1 : i); scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); if (k === i && (y > innerHeight * .3 || y < 60)) scrollBy({ top: b.getBoundingClientRect().top - 14, behavior: FX ? 'smooth' : 'instant' }); };
-  bs.forEach((b, i) => { b.addEventListener('click', () => open(i)); b.addEventListener('focus', () => { if (!list.matches && b.matches(':focus-visible')) set(i); });
-    if (HOVER) { b.addEventListener('pointerenter', () => { if (list.matches) return; clearTimeout(t); t = setTimeout(() => set(i), 70); }); b.addEventListener('pointerleave', () => clearTimeout(t)); } });
-  list.addEventListener('change', () => { if (k < 0 && !list.matches) set(0); });
-  // an address such as #law-firms opens its trade
-  const from = (go) => { const i = it.findIndex((x) => '#' + x.id === location.hash); if (i < 0) return; set(i); if (go) requestAnimationFrame(() => (list.matches ? it[i].scrollIntoView({ behavior: 'instant', block: 'start' }) : scrollTo({ top: s.getBoundingClientRect().top + scrollY + 10, behavior: 'instant' }))); };
-  from(true); addEventListener('load', () => from(true)); addEventListener('hashchange', () => from(true));
-}
+// ---- the wall. Wide: one trade is open and the row travels to it. Phone: a swipe row, the switch above follows
+{ const box = $('[data-wall]'), row = $('.in-w', box), P = $$('.in-p', row), seg = $('.seg', box), B = $$('button', seg), hl = document.createElement('span'); hl.className = 'seg__hl'; hl.setAttribute('aria-hidden', 'true'); seg.prepend(hl);
+  let k = 0, id = 0, busy = 0; const Q = P.map((p) => $('[data-q]', p).textContent);
+  // the switch fades out on the side where more trades wait
+  const edge = () => { const x = seg.scrollLeft, r = seg.scrollWidth - seg.clientWidth - x; seg.style.setProperty('--l', Math.min(56, Math.max(0, x)) + 'px'); seg.style.setProperty('--r', Math.min(56, Math.max(0, r)) + 'px'); }; seg.addEventListener('scroll', edge, { passive: true });
+  const plate = () => { edge(); hl.style.width = B[k].offsetWidth + 'px'; hl.style.transform = `translateX(${B[k].offsetLeft}px)`; const l = B[k].offsetLeft - (seg.clientWidth - B[k].offsetWidth) / 2; seg.scrollTo({ left: l, behavior: FX ? 'smooth' : 'auto' }); };
+  const mode = () => { row.classList.toggle('sw', PHONE.matches); P.forEach((p, i) => { $('.in-p__i', p).inert = !PHONE.matches && i !== k; }); plate(); };
+  const travel = (to) => { cancelAnimationFrame(id); const from = row.scrollLeft; if (!FX) { row.scrollLeft = to; return; } const t0 = performance.now(), run = (t) => { const p = clamp((t - t0) / 620), e = 1 - Math.pow(1 - p, 4); row.scrollLeft = from + (to - from) * e; if (p < 1) id = requestAnimationFrame(run); }; id = requestAnimationFrame(run); };
+  const pick = (i, by) => { const was = k; k = (i + P.length) % P.length; P.forEach((p, j) => { p.classList.toggle('on', j === k); $('.in-p__v', p).setAttribute('aria-expanded', PHONE.matches || j === k); }); B.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); mode(); if (was !== k && !PHONE.matches) say($('[data-q]', P[k]), Q[k]); if (by === 'scroll') return;
+    if (PHONE.matches) { busy = 1; clearTimeout(row._b); row._b = setTimeout(() => { busy = 0; }, 700); row.scrollTo({ left: P[k].offsetLeft - (row.clientWidth - P[k].offsetWidth) / 2, behavior: FX ? 'smooth' : 'auto' }); return; }
+    const c = getComputedStyle(row), W = parseFloat(getComputedStyle($('.in-p__v', P[k ? 0 : 1])).getPropertyValue('width')), closed = Math.min(...P.map((p) => $('.in-p__v', p).offsetWidth)), pad = parseFloat(c.paddingLeft), open = $('.in-p__c', P[k]).offsetWidth + closed * 1.28, x = pad + k * (closed + 14); travel(Math.max(0, x + open / 2 - row.clientWidth / 2)); };
+  B.forEach((b, i) => { b.addEventListener('click', () => pick(i)); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick(i + d); B[k].focus({ preventScroll: true }); } }); });
+  P.forEach((p, i) => $('.in-p__v', p).addEventListener('click', () => pick(i)));
+  let raf = 0; row.addEventListener('scroll', () => { if (!PHONE.matches || busy) return; raf ||= requestAnimationFrame(() => { raf = 0; const m = row.scrollLeft + row.clientWidth / 2; let b = 0, d = 1e9; P.forEach((p, i) => { const x = Math.abs(p.offsetLeft + p.offsetWidth / 2 - m); if (x < d) { d = x; b = i; } }); if (b !== k) pick(b, 'scroll'); }); }, { passive: true });
+  const hash = () => { const i = P.findIndex((p) => '#' + p.id === location.hash); if (i < 0) return; pick(i); requestAnimationFrame(() => scrollTo({ top: Math.max(0, seg.getBoundingClientRect().top + scrollY - 100), behavior: 'instant' })); };
+  mode(); PHONE.addEventListener('change', () => pick(k)); const ro = new ResizeObserver(plate); [seg, ...B].forEach((e) => ro.observe(e)); addEventListener('hashchange', hash); hash(); addEventListener('load', () => location.hash && setTimeout(hash, 60)); }
 
-// ---- seventeen names: the website changes with the name you point at
-{ const s = $('[data-cn]'), as = $$('[data-s]', s), vs = $$('.cn__s>*', s), w = $('.cn__w', s); let vis = false, k = 'fast-affordable-air';
-  const run = () => vs.forEach((v) => $('.pane', v).classList.toggle('run', FX && vis && v.dataset.k === k));
-  const show = (a) => { const c = a.dataset.s; if (!vs.some((v) => v.dataset.k === c)) return; k = c; vs.forEach((v) => v.classList.toggle('on', v.dataset.k === c)); as.forEach((x) => x.classList.toggle('on', x === a)); w.textContent = a.textContent; run(); };
-  let t = 0; as.forEach((a) => { a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(() => show(a), 60); }); a.addEventListener('pointerleave', () => clearTimeout(t)); a.addEventListener('focus', () => show(a)); });
-  if (HOVER && matchMedia('(min-width:1000px)').matches) as[0].classList.add('on'); near(s, (v) => { vis = v; run(); }, '0px 0px -10% 0px');
-}
+// ---- clients: the window shows the website of the name you point at; left alone it goes through them
+{ const box = $('[data-cl]'), A = $$('[data-s]', box), f = $('.in-c__f', box), im = $('.win__v img', f), bar = $('.win__b span', f); let k = 0, t = 0, vis = false, held = false;
+  const show = (i) => { k = (i + A.length) % A.length; const a = A[k], s = a.dataset.s; A.forEach((x) => x.classList.toggle('on', x === a)); f.classList.add('sw'); const n = new Image(); n.onload = () => setTimeout(() => { const w = $('.win', f); w.classList.remove('run'); $('source', f)?.remove(); im.removeAttribute('sizes'); im.srcset = ''; im.src = n.src; im.width = n.naturalWidth; im.height = n.naturalHeight; im.alt = `The website of ${a.textContent} today`; bar.textContent = a.textContent; f.classList.remove('sw'); requestAnimationFrame(() => FX && w.classList.add('run')); }, FX ? 180 : 0); n.src = `${ROOT}a/sites/${s}-${innerWidth * devicePixelRatio > 1100 ? 1440 : 720}.webp`; };
+  const next = () => { clearTimeout(t); if (FX && vis && !held) t = setTimeout(() => { show(k + 1); next(); }, 4600); };
+  A[0].classList.add('on'); A.forEach((a, i) => { a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; if (i !== k) show(i); } }); a.addEventListener('focus', () => { held = true; if (i !== k) show(i); }); a.addEventListener('pointerleave', () => { held = false; next(); }); a.addEventListener('blur', () => { held = false; next(); }); });
+  near(f, (v) => { vis = v; next(); }, '0px 0px -20% 0px'); }
 
-// ---- every light is an office. The number of lights is the number counted; near ones stand apart, far ones run together
-function field(cv) {
-  const r = cv.getBoundingClientRect(); if (!r.width) return; const q = Math.min(2, Math.max(1.25, devicePixelRatio)), W = Math.round(r.width * q), HH = Math.round(r.height * q), n = +cv.dataset.n, a = new Float32Array(W * HH), w = r.width, h = r.height; cv.width = W; cv.height = HH;
-  let s = +cv.dataset.seed * 7919; const rnd = () => ((s = (s * 48271) % 2147483647) / 2147483647), Z = 4.6, sd = +cv.dataset.seed * 13.7, TAU = 6.2832;
-  // the plan of the town: avenues that run away from us, cross streets, one road that winds through, and quarters that are denser than others
-  const ave = [], cross = [], put = (l, from, to, step) => { for (let x = from; x < to; x += step * (.55 + rnd() * .9)) l.push([x, .25 + rnd() * rnd() * 1.2]); }; put(ave, 0, w, 19); put(cross, 1, Z, .055);
-  const dense = (x, z) => { const u = x / 210, v = z * 1.25; const e = Math.min(x, w - x) / Math.min(110, w * .3), far = (Z - z) / 1.1; return clamp(e + .35 * Math.sin(z * 5.3 + sd) + .2 * Math.sin(z * 11 + sd * 3)) * clamp(far + .3 * Math.sin(u * 3 + sd)) * clamp(.5 + .3 * Math.sin(u * 1.7 + sd + 1.3 * Math.sin(v * 1.1 + sd)) + .3 * Math.sin(v * 2.3 - u * .9 + sd * 2) + .2 * Math.sin(u * 5.1 + v * 4.7) + .16 * Math.sin(u * 11.3 - v * 9.1 + sd) + .12 * Math.sin(x * .19 + sd) * Math.sin(z * 27)); };
-  const near1 = (l, x) => { let m = l[0], d = 1e9; for (const e of l) { const k = Math.abs(e[0] - x); if (k < d) { d = k; m = e; } } return m; };
-  for (let i = 0, g = 0; i < n && g < n * 9; g++) {
-    let z = 1 + rnd() * (Z - 1), x = rnd() * w; const d = dense(x, z), k = rnd(); let lum = .35 + .65 * rnd();
-    if (k < .13) { const e = near1(ave, x); x = e[0] + (rnd() - .5) * 1.5; lum *= .25 + e[1] * .62; if (rnd() > d * 1.3) continue; } else if (k < .23) { const e = near1(cross, z); z = e[0] + (rnd() - .5) * .008; lum *= .25 + e[1] * .62; if (rnd() > d * 1.3) continue; }
-    else if (k < .27) { const m = i % 3; x = w * (.5 + (m - 1) * .29 + (.07 + .035 * m) * Math.sin(z * 1.15 + sd + m * .5)) + (rnd() - .5) * 4; if (rnd() > .12 + d) continue; lum *= 1.1; } else { if (rnd() > d * d * 1.35) continue; lum *= .8; }
-    if (z < 1 || x < 0 || x > w) { continue; } i++;
-    // seen from the air: far rows lie close together, the avenues draw towards the middle
-    const y = (1 / z - 1 / Z) / (1 - 1 / Z), sx = w / 2 + (x - w / 2) * (.7 + .3 * y), px = (sx * q) | 0, py = Math.min(HH - 2, ((.02 + y * .98) * HH) | 0); if (px < 0 || px > W - 2) continue; const o = py * W + px, l = lum * (.2 + 1.15 * y); a[o] += l; if (y > .12) { const m = Math.min(.8, y * 1.2); a[o + 1] += l * m; a[o + W] += l * m; a[o + W + 1] += l * m * .7; }
-  }
-  // a smaller picture holds the same number of lights, so each one is dimmer there
-  const ex = .95 * clamp(w * h / n / 1.9, .26, 1), c = cv.getContext('2d'), im = c.createImageData(W, HH), D = im.data, ed = W * .05; for (let i = 0; i < a.length; i++) { if (!a[i]) continue; const v = 1 - Math.exp(-a[i] * ex), x = i % W, y = (i / W) | 0, f = Math.min(1, x / ed, (W - x) / ed) * clamp((HH - y) / (HH * .2)); D[i * 4] = 255; D[i * 4 + 1] = 168 + 74 * v; D[i * 4 + 2] = 84 + 128 * v * v; D[i * 4 + 3] = 255 * v * f; }
-  c.putImageData(im, 0, 0);
-  // the haze of light above a town: the same picture, very small, laid over itself
-  const m = document.createElement('canvas'); m.width = Math.max(8, W >> 5); m.height = Math.max(4, HH >> 5); const mc = m.getContext('2d'); mc.imageSmoothingQuality = 'high'; mc.drawImage(cv, 0, 0, m.width, m.height); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .85; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(m, 0, 0, W, HH); 
-  // a dark spot around your practice, so its light and its name can be read
-  const you = cv.parentNode.querySelector('.cr__y'); if (you) { const x = (you.offsetLeft + 58) * q, y = (you.offsetTop - 34) * q, R = 104 * q, G = c.createRadialGradient(0, 0, 0, 0, 0, R); G.addColorStop(0, 'rgba(0,0,0,.86)'); G.addColorStop(.55, 'rgba(0,0,0,.7)'); G.addColorStop(1, 'rgba(0,0,0,0)'); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1; c.translate(x, y); c.scale(1.15, .8); c.fillStyle = G; c.fillRect(-R, -R, R * 2, R * 2); c.setTransform(1, 0, 0, 1, 0, 0); }
-  cv.classList.add('in');
-}
-once($('[data-crowd]'), () => { const cs = $$('[data-crowd] canvas'); let w = 0, t = 0; const go = () => { if (innerWidth === w) return; w = innerWidth; cs.forEach((c, i) => setTimeout(() => field(c), i * 60)); }; go(); addEventListener('resize', () => { clearTimeout(t); t = setTimeout(go, 200); }); }, '40% 0px');
+// ---- one light for each office: a city seen from above, streets running to the horizon
+{ const box = $('[data-crowd]'), cv = $('canvas', box), g = cv.getContext('2d'), M = 136650, tabs = $('[data-tabs]', box), N = $$('[data-n]', box), V = N.map((b) => +b.dataset.n); let ix, co, W, Hh, s, cur = FX ? Math.round(V[0] * .55) : 0, raf = 0, ready = false;
+  const rnd = (() => { let a = 7; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; })();
+  const lay = () => { const r = cv.getBoundingClientRect(), q = Math.min(devicePixelRatio, Math.sqrt(2.4e6 / (r.width * r.height))); W = cv.width = Math.round(r.width * q); Hh = cv.height = Math.round(r.height * q); s = Math.max(1, Math.round(Math.sqrt(W * Hh / M * .17))); ix = new Uint32Array(M); co = new Uint32Array(M);
+    // straight down on a city: two quarters with streets in different directions, a dark river between them, brighter round the centres
+    const C = [[255, 206, 104], [255, 232, 184], [255, 172, 52], [190, 152, 255], [140, 98, 255], [255, 255, 255]], k = Math.min(r.width, 1100) * q, st = [44, 60].map((n) => { const l = []; for (let x = -1.4; x < 1.4;) { l.push([x, rnd() < .16 ? 1 : 0]); x += .5 / n + rnd() * 1.3 / n; } return l; }), near2 = (l, v) => l.reduce((b, x) => (Math.abs(x[0] - v) < Math.abs(b[0] - v) ? x : b)), river = (x) => .13 * Math.sin(x * 4.2 + .7) + .3 * x - .02, hub = [[0, 0, .34], [-.46, -.1, .2], [.5, .07, .24], [.26, -.17, .13], [-.25, .19, .14]];
+    for (let i = 0; i < M; i++) { let px, py, f, on; for (let t = 0; t < 7; t++) { let x = (rnd() - .5) * W / k, y = (rnd() - .5) * Hh / k; const e = y - river(x), up = e < 0 ? 0 : 1, an = up ? -.24 : .36, ca = Math.cos(an), sa = Math.sin(an); f = 0; for (const h of hub) f = Math.max(f, Math.exp(-((x - h[0]) ** 2 + (y - h[1]) ** 2 * 1.6) / (h[2] * h[2]))); if (Math.abs(e) < .017 && rnd() < .97) continue; if (rnd() > .24 + f * .9) continue;
+        let a = x * ca + y * sa, b = -x * sa + y * ca; on = 0; if (rnd() < .66) { const v = rnd() < .5, l = st[v ? 0 : 1], g0 = near2(l, v ? a : b), j = (rnd() + rnd() - 1) * (g0[1] ? .0042 : .0018); if (v) a = g0[0] + j; else b = g0[0] + j; on = g0[1] ? 2 : 1; } x = a * ca - b * sa; y = a * sa + b * ca; px = W / 2 + x * k; py = Hh * .56 + y * k; if (px >= 0 && px < W - s && py >= 0 && py < Hh - s) break; }
+      if (!(px >= 0 && px < W - s)) px = rnd() * (W - s - 1); if (!(py >= 0 && py < Hh - s)) py = rnd() * (Hh - s - 1); ix[i] = (py | 0) * W + (px | 0); const c = C[rnd() < (on ? .82 : .4) ? (rnd() * 3) | 0 : 3 + ((rnd() * 3) | 0)], a = Math.min(1, .16 + rnd() * .34 + f * .4 + on * .13) * 255; co[i] = ((a | 0) << 24) | (c[2] << 16) | (c[1] << 8) | c[0]; } ready = true; draw(cur); };
+  const draw = (n) => { if (!ready) return; const im = g.createImageData(W, Hh), d = new Uint32Array(im.data.buffer); for (let i = 0; i < n; i++) { const p = ix[i], c = co[i]; for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) d[p + y * W + x] = c; } g.putImageData(im, 0, 0); };
+  const to = (k) => { cancelAnimationFrame(raf); const a = cur, b = V[k], t0 = performance.now(); if (!FX) { cur = b; draw(b); return; } const run = (t) => { const p = clamp((t - t0) / 900), e = p * p * (3 - 2 * p); cur = Math.round(a + (b - a) * e); draw(cur); N[k].textContent = cur.toLocaleString('en-US'); if (p < 1) raf = requestAnimationFrame(run); }; raf = requestAnimationFrame(run); };
+  let k = 0; once(box, () => { lay(); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; lay(); } }); }, '60% 0px'); once(cv, () => { if (!ready) lay(); to(k); }, '0px 0px 0px 0px'); tabs.addEventListener('tab', (e) => { k = e.detail; to(k); }); }
 
-// ---- the ledger
-{ const l = $('.el__l'); const o = near(l, (on) => { if (on) { l.classList.add('go'); o.disconnect(); } }, '0px 0px -30% 0px'); }
+// ---- eleven real searches
+{ const box = $('[data-el]'), B = $$('.in-j__l button', box), q = $('.in-j__q span', box), w = $('.in-j__w', box); let k = 0, t = 0, own = false;
+  const pick = (i) => { k = (i + B.length) % B.length; B.forEach((b, j) => b.setAttribute('aria-pressed', j === k)); say(q, B[k].dataset.q); w.textContent = B[k].dataset.w; };
+  B.forEach((b, i) => { b.addEventListener('click', () => { own = true; clearTimeout(t); pick(i); }); b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); own = true; pick(i + d); B[k].focus(); } }); });
+  near(box, (v) => { clearInterval(t); if (v && !own && FX) t = setInterval(() => own ? clearInterval(t) : pick(k + 1), 3600); }, '0px 0px -30% 0px'); }
