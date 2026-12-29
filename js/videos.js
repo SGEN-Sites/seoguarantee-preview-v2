@@ -1,6 +1,6 @@
 // The video page: one player for all films. A film chosen on the wall travels to the screen; the wall shows which one is on.
-import { FX, $, $$, near } from './site.js?v=bb869d2e';
-import { player } from './player.js?v=bb869d2e';
+import { FX, $, $$, near } from './site.js?v=f568fe79';
+import { player } from './player.js?v=f568fe79';
 const box = $('[data-vi]'), stage = $('[data-stage]', box), scr = $('.vi__b', stage), T = $('[data-t]', stage), S = $('[data-s]', stage), films = $$('a[data-video]', box), names = { intro: 'James Compton' };
 const P = player(scr, { onfilm: (f) => { T.textContent = f.title; T.style.setProperty('--c', f.title.length); S.innerHTML = `${names[f.group] || f.name}<i>, ${f.len}</i>`; for (const a of films) { const on = a.dataset.video === f.slug; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); } } });
 P.load('intro');

@@ -1,5 +1,5 @@
 // /services/local-seo: a street with three businesses and one customer, seven parts that fold on a phone, the client's own ranking grid, one line that goes on.
-import { FX, $, $$, clamp, near, once, progress } from './site.js?v=bb869d2e';
+import { FX, $, $$, clamp, near, once, progress } from './site.js?v=f568fe79';
 
 // ---- things that light up once when you reach them
 $$('[data-near]').forEach((e) => { const o = near(e, (v) => { if (v) { e.classList.add('in'); o.disconnect(); } }, '0px 0px -18% 0px'); });

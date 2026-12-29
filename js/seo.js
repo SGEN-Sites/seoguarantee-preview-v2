@@ -1,5 +1,5 @@
 // /services/seo: the beam that loses its strength, six parts on one rail, the visitor's own phrases, five lines that light up. The ad budget is a plain switch (site.js) and CSS.
-import { FX, $, $$, clamp, near, loop, progress, auto } from './site.js?v=bb869d2e';
+import { FX, $, $$, clamp, near, loop, progress, auto } from './site.js?v=f568fe79';
 
 // ---- 2 the beam runs through the three panes with your scroll
 { const b = $('[data-beam]'); if (b && FX) { let best = 0; progress(b, (p) => { if (p > best) { best = p; b.style.setProperty('--p', p.toFixed(3)); } }, { from: .9, to: .5 }); } }

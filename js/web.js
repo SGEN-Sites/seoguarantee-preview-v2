@@ -1,5 +1,5 @@
 // Web design: a hundred pages, six panes that close into one page, a wait in real seconds, one booking, two tracks, four films, the answers
-import { FX, HOVER, $, $$, clamp, near, once, loop } from './site.js?v=bb869d2e';
+import { FX, HOVER, $, $$, clamp, near, once, loop } from './site.js?v=f568fe79';
 const H = document.documentElement, S = (x) => x * x * (3 - 2 * x);
 
 // ---- ninety-seven pages go dark

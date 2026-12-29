@@ -1,6 +1,6 @@
 // The Full Suite: six glasses come into line with your scroll, the drawing lights once, six voices fall into one line, three websites pass, a room behind every field.
-import { FX, PHONE, HOVER, $, $$, clamp, near, once, loop } from './site.js?v=bb869d2e';
-import { film, steps } from './seq.js?v=bb869d2e';
+import { FX, PHONE, HOVER, $, $$, clamp, near, once, loop } from './site.js?v=f568fe79';
+import { film, steps } from './seq.js?v=f568fe79';
 
 // ---- 1 the film rests three times: at the first pair, at the second, and when light passes through all six
 { const s = $('.su-h'), a = $('.su-h__a', s), st = $('.su-h__s', s), ls = $$('.su-h__l>span', s), n = $('.su-h__n', s); let k = -1, off = null;

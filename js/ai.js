@@ -1,5 +1,5 @@
 // AI search: the answer that goes in and out of focus with four facts, the beam, the five jobs along one line, the ray
-import { FX, $, $$, near, once, tabs, walk, progress } from './site.js?v=bb869d2e';
+import { FX, $, $$, near, once, tabs, walk, progress } from './site.js?v=f568fe79';
 const Q = [
   { q: 'Who can fix my AC today?', i: 'For AC repair today, these companies look like the best fit:', d: { services: 'repairs AC units nearby,', hours: 'is open until 8 pm,', reviews: 'and recent reviews mention same-\u2060day visits.' }, o: ['repairs AC units and lists its prices.', 'takes calls in the evening.'] },
   { q: 'Best family dentist nearby?', i: 'For a family dentist close by, these practices come up most often:', d: { services: 'sees children and adults,', hours: 'opens on Saturdays,', reviews: 'and recent reviews mention patience with kids.' }, o: ['explains first visits on its website.', 'offers appointments after work.'] },

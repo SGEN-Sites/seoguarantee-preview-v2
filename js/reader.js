@@ -1,4 +1,4 @@
-import { readPage } from './logic.js?v=bb869d2e';
+import { readPage } from './logic.js?v=f568fe79';
 // Opens one public page through a page reader: its words, and a picture of it. Call it only after the visitor has pressed Continue.
 // words   -> { ok:true, title, desc, heads, text, phone, types, secure } or { ok:false, why:'missing'|'blocked'|'empty'|'busy'|'slow'|'offline' }
 // picture -> an Image that is ready to show, or null

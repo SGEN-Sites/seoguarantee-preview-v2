@@ -1,5 +1,5 @@
 // The three case studies: ten phrases pass the one (The Blez), three planes that move against each other (Katy Dental Experts).
-import { FX, PHONE, HOVER, $, $$, clamp, loop } from './site.js?v=bb869d2e';
+import { FX, PHONE, HOVER, $, $$, clamp, loop } from './site.js?v=f568fe79';
 
 // ---- The Blez: the phrase level with the numeral is lit, those that have passed it stay bright
 { const s = $('[data-bz]'); if (s) { const li = $$('.bz__l li', s), one = $('.bz__1', s); let k = -1;

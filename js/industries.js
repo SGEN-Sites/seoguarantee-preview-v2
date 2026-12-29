@@ -1,5 +1,5 @@
 // /industries: the lamp in the room of the chosen trade, the website of the name you point at, one light for each office, a light that runs down the ledger.
-import { FX, HOVER, $, $$, near, once, clamp } from './site.js?v=bb869d2e';
+import { FX, HOVER, $, $$, near, once, clamp } from './site.js?v=f568fe79';
 
 // ---- the index. Wide screens: point, press or tab. Upright screens: a list, one trade open. The first tap opens, the links inside lead on
 { const s = $('[data-ix]'), it = $$('.ix__i', s), bs = it.map((x) => $('h2 button', x)), list = matchMedia('(max-width:760px),(max-aspect-ratio:1/1),(max-height:559px)'); let k = 0, t = 0;

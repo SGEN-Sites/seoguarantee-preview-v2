@@ -1,5 +1,5 @@
 // The city page: one search after another in the opening, the valley at night (one light = ten businesses, never one more), six websites, and the city that lights up with the visitor's answers.
-import { FX, PHONE, $, $$, clamp, near, progress, auto } from './site.js?v=bb869d2e';
+import { FX, PHONE, $, $$, clamp, near, progress, auto } from './site.js?v=f568fe79';
 
 // ---- 1 a search, and the business it finds
 { const f = $('[data-find]'), ps = $$('.lv-f__g>p', f); let k = 0; auto(f, () => { ps[k].classList.remove('on'); k = (k + 1) % ps.length; ps[k].classList.add('on'); }, 4200); }

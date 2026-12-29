@@ -1,5 +1,5 @@
 // /seo-audit: one gold frame finds the same part on both views of a real website. Scrolling leads through the nine on wide screens; a name, Previous and Next, a swipe or the arrow keys go there directly
-import { FX, $, $$, clamp, loop } from './site.js?v=bb869d2e';
+import { FX, $, $$, clamp, loop } from './site.js?v=f568fe79';
 // every "Free SEO audit" of this page puts the cursor on the address line
 document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#audit"]'); if (a) $('#audit [data-website]').focus({ preventScroll: true }); });
 const S = $('[data-scan]');

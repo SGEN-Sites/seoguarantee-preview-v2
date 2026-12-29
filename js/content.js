@@ -1,5 +1,5 @@
 // /services/content-writing: the gold line. It leaves the pen, runs to the sheet, strikes six old lines, and draws the plan. Everything it does is also there without it.
-import { FX, PHONE, $, $$, clamp, near, loop, tabs, pinned } from './site.js?v=bb869d2e';
+import { FX, PHONE, $, $$, clamp, near, loop, tabs, pinned } from './site.js?v=f568fe79';
 
 /** a path that is drawn as far as you say: ink(path)(d) sets its shape, .to(0..1) its length */
 const ink = (p) => { let L = 1; return { set(d) { p.setAttribute('d', d); L = Math.max(1, p.getTotalLength()); p.style.strokeDasharray = L; }, to(k) { p.style.strokeDashoffset = L * (1 - clamp(k)); } }; };

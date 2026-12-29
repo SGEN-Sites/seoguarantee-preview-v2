@@ -1,5 +1,5 @@
 // /our-team: depth between the room, the word and the two rows; and the fields: the chosen people come forward, the others step back into the dark
-import { $, $$, FX, HOVER, PHONE, loop, clamp } from './site.js?v=bb869d2e';
+import { $, $$, FX, HOVER, PHONE, loop, clamp } from './site.js?v=f568fe79';
 const hero = $('.tm-h');
 if (FX && hero) {
   const word = $('.tm-h__w', hero), room = $('.scene picture', hero), ps = $$('.tm-g__p', hero), back = ps.slice(0, 6), front = ps.slice(6); let mx = 0, x = 0, last = '';

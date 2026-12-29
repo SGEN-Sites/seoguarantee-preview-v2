@@ -1,5 +1,5 @@
 // /results: the walk past six websites, the index with the website beside the line you are on, the light that spreads to three and six miles.
-import { FX, PHONE, $, $$, clamp, near, once, loop, pinned, progress } from './site.js?v=bb869d2e';
+import { FX, PHONE, $, $$, clamp, near, once, loop, pinned, progress } from './site.js?v=f568fe79';
 
 // ---- 1 the walk. x runs from 0 (the still) to 6 (the last website). The scroll chooses the stop, the way between two stops runs by itself in half a second:
 // so wherever you hold still, one website and its name stand in front of you. Inside a stop the page keeps coming a little closer with the scroll

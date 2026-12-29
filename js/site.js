@@ -117,7 +117,7 @@ for (const b of $$('[data-vfaq]')) { const ds = $$('.faq__i', b), vs = $$('.vf>*
   } }
 
 // ---- films: one window for all of them. <a data-video="slug" data-title="..." href="file.mp4">
-D.addEventListener('click', (e) => { const a = e.target.closest('[data-video]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); import('./player.js?v=bb869d2e').then((m) => m.play(a)); });
+D.addEventListener('click', (e) => { const a = e.target.closest('[data-video]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); import('./player.js?v=f568fe79').then((m) => m.play(a)); });
 // ---- quiet films behind scenes: <video data-loop data-src="a/x" (x-l.mp4 / x-p.mp4)> start when seen, rest when not
 for (const v of $$('video[data-loop]')) { if (!FX || navigator.connection?.saveData) continue; let set = false; near(v, (on) => { if (on) { if (!set) { set = true; const k = PHONE.matches ? 'p' : 'l'; for (const [ext, ty] of [['av1.mp4', 'video/mp4; codecs="av01.0.08M.10"'], ['hevc.mp4', 'video/mp4; codecs="hvc1.2.4.L120.B0"'], ['mp4', 'video/mp4']]) { if (ext !== 'mp4' && (!(v.dataset.codecs || '').includes(ext.split('.')[0]) || !v.canPlayType(ty))) continue; const o = D.createElement('source'); o.src = `${ROOT}${v.dataset.loop}-${k}.${ext}`; o.type = ty; v.append(o); } v.load(); v.addEventListener('playing', () => v.classList.add('on'), { once: true }); } v.play().catch(() => {}); } else v.pause(); }, '20% 0px'); }
 

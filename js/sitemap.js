@@ -1,5 +1,5 @@
 // The sitemap: typing brings the pages that match, best one first and large; Enter opens it. Clearing the line brings the index back.
-import { $, $$ } from './site.js?v=bb869d2e';
+import { $, $$ } from './site.js?v=f568fe79';
 const box = $('[data-sm]'), I = $('#sf'), n = $('[data-count]', box), all = n.textContent, found = $('[data-found]', box), ol = $('ol', found), none = $('[data-none]', found), index = $('[data-index]', box), nav = $('.sm__n nav', box);
 // words people use for a page that has another name
 const SYN = { dentist: 'dental', dentists: 'dental', teeth: 'dental', price: 'guarantee works|guarantee terms|audit', prices: 'guarantee works|guarantee terms|audit', pricing: 'guarantee works|guarantee terms|audit', cost: 'guarantee works|guarantee terms|audit', map: 'local seo|map', maps: 'local seo|map', phone: 'contact', email: 'contact', call: 'contact', clients: 'client', reviews: 'review', chatgpt: 'chatgpt|ai search', team: 'team|people', video: 'video', videos: 'video', blog: 'resources', faq: 'video faq', website: 'website', privacy: 'privacy' };

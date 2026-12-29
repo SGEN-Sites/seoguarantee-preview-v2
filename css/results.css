@@ -64,3 +64,4 @@
 @media (min-width:1000px){html:not(.js) .ix__v{display:none}html:not(.js) .ix__a{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:761px) and (min-aspect-ratio:1/1){.wk__h .scene{--oy:0%}}
 @media (min-width:761px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){.wk__h .scene{inset:calc(50% - 29vw) 0 auto;height:58vw;--oy:50%;-webkit-mask:linear-gradient(transparent,#000 18%,#000 80%,transparent);mask:linear-gradient(transparent,#000 18%,#000 80%,transparent)}}
+@media (min-width:761px) and (max-width:1420px){.ix__k{display:block;min-height:64px}.ix__k .ix__q{white-space:nowrap}.ix__k .note{margin-top:4px}}

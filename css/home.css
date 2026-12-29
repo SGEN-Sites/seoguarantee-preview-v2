@@ -93,3 +93,4 @@
 @media (max-width:640px){.wy{display:block;height:auto}.wy__a{display:block;height:min(121vw,680px)}.wy__v img{object-position:50% 58%}.wy__a+.wy__a{margin-top:6px}.wy__v,.wy__a--n .wy__v{-webkit-mask:linear-gradient(transparent,#000 24%,#000 90%,transparent);mask:linear-gradient(transparent,#000 24%,#000 90%,transparent)}.wy__t,.wy__a--n .wy__t{left:var(--gut);right:var(--gut);top:0}.wy__t>span{max-width:none}}@media (max-width:360px){.wy__a{height:calc(121vw + 50px)}}
 @media (min-width:761px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){.hm .scene{inset:calc(50svh - 29vw) 0 auto;height:58vw;-webkit-mask:linear-gradient(transparent,#000 18%,#000 80%,transparent);mask:linear-gradient(transparent,#000 18%,#000 80%,transparent)}.hm .hero__t .lead,.hm__l .lead{max-width:24em}}
 @media (min-width:761px) and (max-height:560px){.hm .hero__t .lead,.hm__l .lead{max-width:min(24em,45vw)}}
+.iv__m video[data-loop]{transition-duration:.12s}

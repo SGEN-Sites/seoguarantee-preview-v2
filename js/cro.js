@@ -1,5 +1,5 @@
 // /services/conversion-rate-optimization: light. It runs into the lens, falls like a curtain, leaks from a page until you fix it, and stays where you look.
-import { FX, PHONE, $, $$, clamp, near, loop, once, walk } from './site.js?v=bb869d2e';
+import { FX, PHONE, $, $$, clamp, near, loop, once, walk } from './site.js?v=f568fe79';
 const ease = (k) => k * k * (3 - 2 * k), DPR = () => Math.min(devicePixelRatio || 1, 2);
 /** a canvas as large as its box: fit(canvas, draw) calls draw(ctx, w, h) whenever the size changes */
 const fit = (cv, fn) => { const c = cv.getContext('2d'); let w = 0, h = 0; const s = () => { const r = cv.getBoundingClientRect(), q = DPR(); if (!r.width) return; w = r.width; h = r.height; cv.width = Math.round(w * q); cv.height = Math.round(h * q); c.setTransform(q, 0, 0, q, 0, 0); fn(c, w, h); }; new ResizeObserver(s).observe(cv); addEventListener('load', s); return () => w && fn(c, w, h); };

@@ -1,5 +1,5 @@
 // The reading column (guides, terms, privacy): the contents follow you, a part you ask for opens at once and never lands under the header. Without it the contents are plain links.
-import { FX, $, $$, clamp } from './site.js?v=bb869d2e';
+import { FX, $, $$, clamp } from './site.js?v=f568fe79';
 const R = $('[data-read]'), D = document;
 export let sync = () => {};
 if (R) {

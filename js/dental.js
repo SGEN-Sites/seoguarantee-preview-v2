@@ -1,5 +1,5 @@
 // /industries/dental: ten marks on the arch, the three gaps in the line of a visit.
-import { FX, HOVER, $, $$, clamp } from './site.js?v=bb869d2e';
+import { FX, HOVER, $, $$, clamp } from './site.js?v=f568fe79';
 
 // ---- the arch. Press a mark, use the arrow keys, or draw the light along the gold line. Below 1000 px the marks are a list, one open
 { const s = $('[data-kinds]'), w = $('.pr__w', s), it = $$('.pr__i', s), bs = it.map((x) => $('button', x)), g = $('.pr__g', s), wide = matchMedia('(min-width:1000px) and (min-aspect-ratio:1/1)'); let k = 0, drag = false;

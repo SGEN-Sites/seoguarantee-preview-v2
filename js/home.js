@@ -1,6 +1,6 @@
 // Homepage: the film's own switch, the instrument that comes apart as you scroll, services, the cascade of websites, reviews, the hundred threads.
-import { FX, PHONE, $, $$, clamp, near, loop, auto, split, tabs } from './site.js?v=bb869d2e';
-import { film, steps } from './seq.js?v=bb869d2e';
+import { FX, PHONE, $, $$, clamp, near, loop, auto, split, tabs } from './site.js?v=f568fe79';
+import { film, steps } from './seq.js?v=f568fe79';
 
 // ---- 1 the film can be stopped
 { const v = $('.hm video'), b = $('.hm__p'); if (v && b) { let held = false; const say = () => { b.innerHTML = held ? "<svg class=\"ic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><g class=\"ic-s\"><path d=\"M11 6.800v18.400L25.600 16z\"/></g></svg>" : "<svg class=\"ic\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M11.500 7v18M20.500 7v18\"/></svg>"; b.setAttribute('aria-label', held ? 'Play the film' : 'Pause the film'); }; v.addEventListener('playing', () => { b.hidden = false; if (held) v.pause(); }); b.addEventListener('click', () => { held = !held; say(); held ? v.pause() : v.play().catch(() => {}); }); } }

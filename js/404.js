@@ -1,5 +1,5 @@
 // reads the address that is missing, and brings the closest page we do have into focus
-import { ROOT, $, $$ } from './site.js?v=bb869d2e';
+import { ROOT, $, $$ } from './site.js?v=f568fe79';
 const base = new URL(ROOT, location.href).pathname, path = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : location.pathname.slice(1), clean = (() => { try { return decodeURIComponent(path); } catch { return path; } })().replace(/\/(index\.html)?$/, ''), at = $('[data-asked]');
 const known = clean && !/404(\.html)?$/.test(clean); if (known) { at.textContent = '/' + clean.slice(0, 80); $('[data-line]').hidden = false; }
 // addresses of the live site that have a new home here

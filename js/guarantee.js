@@ -1,5 +1,5 @@
 // /first-page-seo-guarantee: the terms and their meanings, the picture uncovered by light, a hundred strokes, the one gold line, the gap in the bill, the searches, the rings, the multiplication
-import { FX, PHONE, $, $$, clamp, near, loop, progress, tabs } from './site.js?v=bb869d2e';
+import { FX, PHONE, $, $$, clamp, near, loop, progress, tabs } from './site.js?v=f568fe79';
 
 // ---- a statement is fully lit as soon as all of it can be read
 const LIT = 1.45; if (FX) $$('[data-fx=light]').forEach((h) => h.style.setProperty('--n', ($$('.w>span', h).length + 1) * LIT));

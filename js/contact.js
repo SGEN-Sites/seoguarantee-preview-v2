@@ -1,6 +1,6 @@
 // /contact-us: the lens answers while you type. It shows only the letters you write; nothing is read or fetched before you press the button
-import { FX, $, $$ } from './site.js?v=bb869d2e';
-import { cleanSite } from './logic.js?v=bb869d2e';
+import { FX, $, $$ } from './site.js?v=f568fe79';
+import { cleanSite } from './logic.js?v=f568fe79';
 { const f = $('.ct-h form[data-ask]'), i = $('[data-website]', f), L = $('.ct-l'), W = $('.ct-l__w', L); let last = '';
   const put = () => {
     const s = i.value.trim().replace(/^https?:\/*/i, '').replace(/^www\./i, '').replace(/\/+$/, '').slice(0, 44), ok = !!cleanSite(s).url, dot = s.lastIndexOf('.'), rows = dot > 2 ? [s.slice(0, dot), s.slice(dot)] : [s], n = s.length; let k = 0;

@@ -1,5 +1,5 @@
 // The index of the 36 guides: one cover follows the line you are on; the search line and the topics set which lines are there. Without scripts all 36 stand in order.
-import { ROOT, FX, $, $$, lock } from './site.js?v=bb869d2e';
+import { ROOT, FX, $, $$, lock } from './site.js?v=f568fe79';
 const lb = $('[data-lb]'), bar = $('[data-bar]', lb), form = $('.lq__f', bar), q = $('#rs-q'), tb = $('[data-topics]', bar), tp = $('.lq__p', bar), nav = $('.lt', lb), ix = $('[data-ix]', lb), say = $('.ix__q', ix), none = $('.ix__e', ix), wide = matchMedia('(min-width:1001px) and (min-aspect-ratio:1/1)'), hover = matchMedia('(hover:hover)').matches;
 const low = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9$%]+/g, ' ').trim(), text = (e) => e.textContent.replace(/\s+/g, ' ').trim();
 const lists = $$('.ix__g', ix).map((g) => ({ g, ol: $('ol', g), word: g.dataset.g, all: $$('.ix__r', g).map((li, n) => ({ li, n, t: li.dataset.t, c: li.dataset.c, sum: text($('.ix__s', li)), top: text($('.ix__m b', li)), min: text($('.ix__m span', li)) })) })), every = lists.flatMap((l) => l.all);

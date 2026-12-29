@@ -1,6 +1,6 @@
 // The guides: quick read or full guide, sources that open where they are cited, lists that remember what is ticked. Without it everything is there to read.
-import { FX, $, $$, clamp } from './site.js?v=bb869d2e';
-import { sync } from './terms.js?v=bb869d2e';
+import { FX, $, $$, clamp } from './site.js?v=f568fe79';
+import { sync } from './terms.js?v=f568fe79';
 const ar = $('.ar'), D = document, key = 'ar:' + ar.dataset.ar, E = 'cubic-bezier(.16,1,.3,1)', R = $('[data-read]');
 
 // ---- quick read: every chapter keeps its answer and one figure, table or list; the text behind it opens in place (and is still found by the browser's own search)
