@@ -1,0 +1,3 @@
+# Preview copy: kept out of search on purpose. The launch version is in docs/launch-robots.txt
+User-agent: *
+Disallow: /

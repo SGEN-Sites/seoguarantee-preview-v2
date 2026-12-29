@@ -1,0 +1,20 @@
+// The sitemap: typing brings the pages that match, best one first and large; Enter opens it. Clearing the line brings the index back.
+import { $, $$ } from './site.js?v=bb869d2e';
+const box = $('[data-sm]'), I = $('#sf'), n = $('[data-count]', box), all = n.textContent, found = $('[data-found]', box), ol = $('ol', found), none = $('[data-none]', found), index = $('[data-index]', box), nav = $('.sm__n nav', box);
+// words people use for a page that has another name
+const SYN = { dentist: 'dental', dentists: 'dental', teeth: 'dental', price: 'guarantee works|guarantee terms|audit', prices: 'guarantee works|guarantee terms|audit', pricing: 'guarantee works|guarantee terms|audit', cost: 'guarantee works|guarantee terms|audit', map: 'local seo|map', maps: 'local seo|map', phone: 'contact', email: 'contact', call: 'contact', clients: 'client', reviews: 'review', chatgpt: 'chatgpt|ai search', team: 'team|people', video: 'video', videos: 'video', blog: 'resources', faq: 'video faq', website: 'website', privacy: 'privacy' };
+const L = $$('[data-find]', index).map((a, i) => ({ i, href: a.getAttribute('href'), name: ($('b', a) || a).textContent, line: $('span', a)?.textContent || a.closest('details').querySelector('h3').textContent, t: ' ' + a.dataset.find.replace(/[^a-z0-9$%&]+/g, ' '), m: ' ' + a.dataset.more.replace(/[^a-z0-9$%&]+/g, ' '), main: !a.closest('details') }));
+const hit = (t, y) => (y.length < 3 ? t.includes(' ' + y) : t.includes(y));
+/** how well a page fits: its name starts with the word, a word of its name does, the name holds it, its line holds it. The main pages come before the guides */
+const rate = (p, ws) => { let s = 0; for (const w of ws) { const v = Math.max(...(SYN[w] ? SYN[w].split('|').concat(w) : [w]).map((y, k, a) => { const own = k < a.length - 1 || a.length === 1 ? 0 : -1; return (p.t.startsWith(' ' + y) ? 9 : p.t.includes(' ' + y) ? 7 : hit(p.t, y) ? 5 : hit(p.m, y) ? 3 : -9) + own * .2; })); if (v < 0) return 0; s += v; } return s + (p.main ? 1.5 : 0) - p.name.length / 200; };
+const mark = (s, ws) => { const f = document.createDocumentFragment(); let k = 0; const low = s.toLowerCase(), w = ws.flatMap((x) => [x, ...(SYN[x] || '').split('|')]).filter((x) => x.length > 1).sort((a, b) => b.length - a.length).find((x) => low.includes(x)); if (!w) return s; k = low.indexOf(w); const m = document.createElement('mark'); m.textContent = s.slice(k, k + w.length); f.append(s.slice(0, k), m, s.slice(k + w.length)); return f; };
+let top = null, t = 0; const KEYS = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const run = () => {
+  const ws = I.value.toLowerCase().trim().split(/\s+/).filter(Boolean), on = ws.length > 0, res = on ? L.map((p) => [p, rate(p, ws)]).filter((r) => r[1] > 0).sort((a, b) => b[1] - a[1]).map((r) => r[0]) : []; top = res[0] || null;
+  index.hidden = on; nav.hidden = on; found.hidden = !on; none.hidden = !on || res.length > 0; ol.replaceChildren(...res.map((p, i) => { const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span'); a.href = p.href; b.append(mark(p.name, ws)); s.textContent = p.line; a.append(b, s); li.append(a); li.style.setProperty('--i', i); return li; }));
+  n.textContent = on ? (res.length ? `${res.length} page${res.length === 1 ? '' : 's'} found${KEYS ? '. Press Enter for the first one' : ''}` : 'No page found') : all;
+};
+I.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 70); }); I.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(t); run(); if (top) location.href = top.href; } else if (e.key === 'Escape' && I.value) { e.preventDefault(); I.value = ''; run(); } }); if (I.value) run();
+// phones: the guides start folded, except the first topic
+/* on phones the topics fold (the first one open); wider they are plain headings that stay open */
+const small = matchMedia('(max-width:760px)'), fold = () => $$('.sg__t').forEach((d, i) => { d.open = !small.matches || !i; d.querySelector('summary').tabIndex = small.matches ? 0 : -1; }); fold(); small.addEventListener('change', fold);
